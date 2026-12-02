@@ -54,7 +54,7 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <body>
 <header>
 <h1>قوالب منشورات «أوبة»</h1>
-<p>اكتب النص، اختار الستايل، وضيف خلفية لو حابب — والصورة تطلع جاهزة بخط عربي وتشكيل مضبوط.</p>
+<p>اختار الستايل، اكتب النص، حمّل الصورة.</p>
 </header>
 <main>
 <section class="panel" aria-label="المحتوى">
@@ -92,10 +92,20 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <input type="hidden" id="blocks">
 </div>
 <label>العنوان <input type="text" id="title"></label>
-<label>المقدّمة / الراوي <small>اختياري</small><input type="text" id="intro"></label>
-<label>النص الرئيسي <small>انسخ الحديث أو الآية كما هي، وتقدر تكسر السطر بنفسك</small><textarea id="main"></textarea></label>
+<label>المقدّمة <small>اختياري</small><input type="text" id="intro"></label>
+<label>النص <textarea id="main"></textarea></label>
+
 <label>المصدر <input type="text" id="src"></label>
-<div class="row"><label style="flex:1">نوع المحتوى <small>يُطبع كشارة صغيرة على الصورة</small>
+<details id="libBox">
+<summary>مكتبة الحديث الجاهزة: الصيام <span class="chip" style="margin-inline-start:6px">مسودة</span></summary>
+<div style="display:grid;gap:10px;margin-top:10px">
+<small>٢٣ حديثًا عن الصيام من صحيح البخاري وصحيح مسلم، من مجموعة hadith-api المفتوحة (نصوص كما وردت فيها حرفيًا). الدرجة «صحيح» معناها أن الحديث في الصحيحين فقط، وليس حكمًا منّا. الترقيم بحسب المجموعة وقد يختلف عن الطبعات الورقية، والتشكيل كما هو. «راجع في دُرر» يفتح بحث الدرر السنية في صفحة جديدة (رابط فقط، بدون نقل نصوص منه).</small>
+<div class="row"><select id="libSrc" style="flex:0 0 130px"><option value="">الكل</option><option value="bukhari">البخاري</option><option value="muslim">مسلم</option></select><input type="text" id="libQ" placeholder="ابحث بكلمة من الحديث أو اسم الراوي" style="flex:1"></div>
+<div id="libList" style="display:grid;gap:8px"></div>
+</div></details>
+<details id="advBox">
+<summary>خيارات متقدمة</summary>
+<div style="display:grid;gap:10px;margin-top:10px"><div class="row"><label style="flex:1">نوع المحتوى <small>يُطبع كشارة صغيرة على الصورة</small>
 <select id="ctype"><option value="">— بدون —</option><option value="quran">آية</option><option value="hadith">حديث</option><option value="athar">أثر (قول صحابي أو عالم)</option><option value="hikaya">حُكي (حكاية أو رؤيا، ليست حديثًا)</option><option value="dua">دعاء</option><option value="fawaid">فائدة</option></select></label>
 <label style="flex:1">درجة الحديث <small>للحديث فقط، مع اسم من حكم بها في المصدر</small><input type="text" id="grade" placeholder="مثال: صحيح"></label>
 <label style="flex:0 0 130px">الشارة<select id="badgeOn"><option value="1">اطبعها</option><option value="0">لا تطبعها</option></select></label></div>
@@ -113,7 +123,6 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <pre id="prompt"></pre>
 <button class="btn ghost" id="copy" type="button">انسخ البرومبت</button>
 </details>
-
 <details>
 <summary>إعدادات التصميم (الألوان، الخطوط، الزخرفة، الشعار)</summary>
 <div style="display:grid;gap:10px;margin-top:10px">
@@ -141,13 +150,6 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <div class="row"><input type="text" id="pxkey" dir="ltr" placeholder="Pexels API key" style="flex:1"><input type="text" id="pxq" dir="ltr" placeholder="night sky, desert, sea…" style="flex:1"><button class="btn ghost" id="pxgo" type="button">بحث</button></div>
 <div id="pxmsg" class="chip" style="border:0;padding:0"></div><div id="pxres" class="row"></div>
 </div></details>
-<details id="libBox">
-<summary>مكتبة الحديث: الصيام <span class="chip" style="margin-inline-start:6px">مسودة للمراجعة</span></summary>
-<div style="display:grid;gap:10px;margin-top:10px">
-<small>٢٣ حديثًا عن الصيام من صحيح البخاري وصحيح مسلم، من مجموعة hadith-api المفتوحة (نصوص كما وردت فيها حرفيًا). الدرجة «صحيح» معناها أن الحديث في الصحيحين فقط، وليس حكمًا منّا. الترقيم بحسب المجموعة وقد يختلف عن الطبعات الورقية، والتشكيل كما هو. «راجع في دُرر» يفتح بحث الدرر السنية في صفحة جديدة (رابط فقط، بدون نقل نصوص منه).</small>
-<div class="row"><select id="libSrc" style="flex:0 0 130px"><option value="">الكل</option><option value="bukhari">البخاري</option><option value="muslim">مسلم</option></select><input type="text" id="libQ" placeholder="ابحث بكلمة من الحديث أو اسم الراوي" style="flex:1"></div>
-<div id="libList" style="display:grid;gap:8px"></div>
-</div></details>
 <details>
 <summary>شرائح متعددة (كاروسيل)</summary>
 <div style="display:grid;gap:10px;margin-top:10px">
@@ -165,13 +167,26 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <div class="row"><button class="btn ghost" id="projExp" type="button">تصدير الكل</button><label class="btn ghost" style="display:inline-flex;align-items:center">استيراد<input type="file" id="projImp" accept="application/json" hidden></label></div>
 <div id="projMsg" class="chip" style="border:0;padding:0"></div>
 </div></details>
-<details open>
+<details>
 <summary>فاحص الأخطاء (تنبيهات فقط)</summary>
 <div style="display:grid;gap:10px;margin-top:10px">
 <small>الآيات توضع بين ﴿ ﴾ وتُقارن حرفيًا بنص مصحف Tanzil. الأحاديث لا يحكم عليها الفاحص: يعطيك روابط الدرر السنية وsunnah.com وبحثًا في مجموعة مفتوحة. الفاحص لا يغني عن مراجعة مصحف وكتب موثوقة.</small>
 <div class="row"><button class="btn" id="chkRun" type="button">افحص النص</button></div>
 <div id="chkOut" style="font-size:15px"></div>
-</div></details>
+</div></details></div></details>
+
+
+
+
+
+
+
+
+
+
+
+
+
 </section>
 <section class="prev" aria-label="المعاينة">
 <img id="out" alt="معاينة المنشور">
@@ -238,7 +253,7 @@ const ov={};const v=id=>(id in ov?ov[id]:$(id).value).trim();
 function drawA(H){
  const g=ctx.createRadialGradient(W*.7,H*.15,50,W*.5,H*.4,H*.9);g.addColorStop(0,'#8e2d4c');g.addColorStop(1,'#5a1730');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  const topH=H*.48;let tx=W/2,tw=W-160;
- if(img){const r=Math.min(topH*.42,250),cx=W*.3,cy=topH*.55;ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.clip();cover(img,cx-r,cy-r,r*2,r*2);ctx.restore();ctx.strokeStyle='rgba(222,190,130,.7)';ctx.lineWidth=6;ctx.beginPath();ctx.arc(cx,cy,r+8,0,7);ctx.stroke();tx=W*.74;tw=W*.44}
+ if(img){cover(img,0,0,W,H);ctx.fillStyle='rgba(90,23,48,.87)';ctx.fillRect(0,0,W,H)}
  const t=fit(v('title'),900,'Cairo',tw,topH*.62,104,48,1.2);let y=topH*.5-t.lines.length*t.size*1.2/2;rich(t.lines,F(900,t.size,'Cairo'),t.size,tx,y-t.size*.15,1.2,'#fff6ea','#e8c98a','');
  const px=60,py=topH+20,pw=W-120,ph=H-py-160;ctx.fillStyle='#f4ece0';rr(px,py,pw,ph,36);ctx.fill();
  let cy=py+44;if(v('intro')){const il=wrap(v('intro'),F(700,32,'Cairo'),pw-160);const ih=il.length*48+28;ctx.fillStyle='#6e1f3a';rr(W/2-(pw-100)/2,cy,pw-100,ih,18);ctx.fill();rich(il,F(700,32,'Cairo'),32,W/2,cy+6,1.5,'#fff6ea','#fff6ea','');cy+=ih+30}
@@ -537,7 +552,7 @@ $('libQ').addEventListener('input',libRender);
 $('libList').addEventListener('click',e=>{
  const u=e.target.closest('[data-use]'),f=e.target.closest('[data-full]');
  if(u){const h=HADITH_LIB[+u.dataset.use];
-  fillPreset({intro:'عن '+h.who+' '+h.r,main:h.pre+'«'+h.m+'»',src:h.bn+'، '+h.k+'، رقم '+h.n,ctype:'hadith',grade:'صحيح — لوروده في '+h.bn});
+  fillPreset({title:'حديث',intro:'عن '+h.who+' '+h.r,main:h.pre+'«'+h.m+'»',src:h.bn+'، '+h.k+'، رقم '+h.n,ctype:'hadith',grade:'صحيح — لوروده في '+h.bn});
   document.querySelector('#styles [data-s="A"]').click();
   $('msg').textContent='اتملّى القالب بالحديث — راجعه قبل التحميل'}
  if(f){const box=document.querySelector('[data-fullbox="'+f.dataset.full+'"]');box.hidden=!box.hidden;f.textContent=box.hidden?'النص بالسند':'خبّي السند'}
