@@ -7,7 +7,7 @@
 <title>قوالب منشورات أوبة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@600;800;900&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@600;800;900&family=Noto+Naskh+Arabic:wght@500;700&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@500;700&family=El+Messiri:wght@500;700&family=Scheherazade+New:wght@400;700&family=Lateef:wght@400;700&family=Markazi+Text:wght@400;700&family=Amiri+Quran&display=swap" rel="stylesheet">
 <style>
 /* VOICE: هادئ، محترم، مثل مطبوعة دينية أنيقة
    IDEA: طاولة الطباعة؛ البطاقة الجاهزة هي الصورة الرئيسية
@@ -32,6 +32,10 @@ small{color:var(--mute);font-weight:400;font-size:13px}
 .styles button span{background:rgba(255,255,255,.92);color:#2b1a20;border-radius:8px;padding:2px 8px;display:inline-block}.styles button{min-height:72px;border-radius:12px;border:2px solid var(--line);font:700 14px "Cairo";cursor:pointer;color:#fff;padding:6px}
 .styles button[aria-pressed=true]{border-color:var(--ink);outline:3px solid var(--acc);outline-offset:2px}
 .sA{background:linear-gradient(#7a2140 55%,#f4ece0 55%)}.sB{background:linear-gradient(135deg,#e9b8ad,#b9c8b5,#8fa6ad);color:#2f4448!important}.sC{background:linear-gradient(#0d1d6b,#2a3fa8)}.sE{background:linear-gradient(135deg,#f5efe3 50%,#16302a 50%)}.sD{background:linear-gradient(#e9e8e4 45%,#2e7d57 45%);color:#1d5c40!important}
+.sF{background:repeating-linear-gradient(45deg,#2a1a20 0 10px,#3a2530 10px 20px)}.sG{background:linear-gradient(135deg,#175043,#0e2a24)}.sH{background:linear-gradient(135deg,#1b2650,#0b1026)}.sI{background:linear-gradient(135deg,#8e2d4c,#5a1730)}.sJ{background:linear-gradient(135deg,#1f5f68,#10323a)}
+.panel details{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.panel details>summary{font-size:15px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--mute)}
+footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}footer a{color:var(--acc)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:700 15px "Cairo";cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
@@ -62,6 +66,11 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <button class="sC" data-s="C" aria-pressed="false"><span>لوحة ليلية</span></button>
 <button class="sD" data-s="D" aria-pressed="false"><span>جدول مواعيد</span></button>
 <button class="sE" data-s="E" aria-pressed="false"><span>اقتباس</span></button>
+<button class="sF" data-s="F" aria-pressed="false"><span>تصميم حر</span></button>
+<button class="sG" data-s="G" aria-pressed="false"><span>حُكي / قصة</span></button>
+<button class="sH" data-s="H" aria-pressed="false"><span>دعاء</span></button>
+<button class="sI" data-s="I" aria-pressed="false"><span>آية</span></button>
+<button class="sJ" data-s="J" aria-pressed="false"><span>غلاف عريض</span></button>
 </div>
 </div>
 <div id="eBox" hidden style="display:grid;gap:10px">
@@ -76,14 +85,24 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <select id="imgpos"><option value="bottom">مشهد تحت النص (زي التمر والمية)</option><option value="side">جنب العنوان</option></select></label>
 <label>صفوف الجدول <small>كل سطر صف، وافصل الخانات بعلامة |</small><textarea id="rows" style="min-height:110px"></textarea></label>
 </div>
+<div id="fBox" hidden style="display:none;gap:10px">
+<small>«تصميم حر»: اسحب أي نص على المعاينة بإصبعك أو الماوس لتحريكه، أو عدّله من القوائم تحت. اللوحة والزخرفة والخلفية من «إعدادات التصميم».</small>
+<div id="blocksUI" style="display:grid;gap:10px"></div>
+<div class="row"><button class="btn" id="addBlock" type="button">+ أضف نصًا</button><button class="btn ghost" id="fromFields" type="button">املأ من الحقول تحت</button><button class="btn ghost" id="palBlocks" type="button">طبّق ألوان اللوحة</button></div>
+<input type="hidden" id="blocks">
+</div>
 <label>العنوان <input type="text" id="title"></label>
 <label>المقدّمة / الراوي <small>اختياري</small><input type="text" id="intro"></label>
 <label>النص الرئيسي <small>انسخ الحديث أو الآية كما هي، وتقدر تكسر السطر بنفسك</small><textarea id="main"></textarea></label>
 <label>المصدر <input type="text" id="src"></label>
+<div class="row"><label style="flex:1">نوع المحتوى <small>يُطبع كشارة صغيرة على الصورة</small>
+<select id="ctype"><option value="">— بدون —</option><option value="quran">آية</option><option value="hadith">حديث</option><option value="athar">أثر (قول صحابي أو عالم)</option><option value="hikaya">حُكي (حكاية أو رؤيا، ليست حديثًا)</option><option value="dua">دعاء</option><option value="fawaid">فائدة</option></select></label>
+<label style="flex:1">درجة الحديث <small>للحديث فقط، مع اسم من حكم بها في المصدر</small><input type="text" id="grade" placeholder="مثال: صحيح"></label>
+<label style="flex:0 0 130px">الشارة<select id="badgeOn"><option value="1">اطبعها</option><option value="0">لا تطبعها</option></select></label></div>
 <label>كلمات تتلوّن <small>افصل بينها بفاصلة</small><input type="text" id="hl"></label>
 <div class="row">
 <label style="flex:1">المقاس
-<select id="size"><option value="1350">4:5 (إنستجرام وفيسبوك)</option><option value="1080">1:1 مربع</option><option value="1920">9:16 ستوري</option></select></label>
+<select id="size"><option value="1350">4:5 (إنستجرام وفيسبوك)</option><option value="1080">1:1 مربع</option><option value="1920">9:16 ستوري</option><option value="L">16:9 عريض (يوتيوب، للستايلات الجديدة)</option></select></label>
 </div>
 <label>صورة الخلفية / الرسمة <small>اختياري — اعملها بالبرومبت تحت من غير كتابة</small>
 <input type="file" id="file" accept="image/*"></label>
@@ -94,6 +113,52 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <pre id="prompt"></pre>
 <button class="btn ghost" id="copy" type="button">انسخ البرومبت</button>
 </details>
+
+<details>
+<summary>إعدادات التصميم (الألوان، الخطوط، الزخرفة، الشعار)</summary>
+<div style="display:grid;gap:10px;margin-top:10px">
+<small>اللوحة والزخرفة تعملان على الستايلات الجديدة (حُكي، دعاء، آية، غلاف، حر). الخطوط والشعار على كل الستايلات.</small>
+<label>لوحة الألوان<select id="palette"><option value="night">ليلي ذهبي</option><option value="emerald">زمردي</option><option value="maroon">عنابي</option><option value="sea">بحري</option><option value="paper">ورقي</option><option value="sage">أخضر فاتح</option></select></label>
+<label>الزخرفة<select id="ornament"><option value="auto">حسب القالب</option><option value="none">بدون</option><option value="frame">إطار مزدوج</option><option value="arch">محراب</option><option value="star">نجمة ثمانية</option><option value="moon">هلال ونجوم</option></select></label>
+<label>خط العناوين<select id="fontH"><option value="Cairo">Cairo (الحالي)</option><option>El Messiri</option><option>Reem Kufi</option><option>Aref Ruqaa</option></select></label>
+<label>خط النص<select id="fontB"><option value="Amiri">Amiri (الحالي)</option><option>Noto Naskh Arabic</option><option>Scheherazade New</option><option>Lateef</option><option>Markazi Text</option><option>Aref Ruqaa</option></select></label>
+<label>الشعار<select id="logoMode"><option value="auto">الشعار + الاسم (تلقائي)</option><option value="handle">الاسم فقط</option><option value="none">بدون شعار</option></select></label>
+<label>الاسم تحت الشعار <input type="text" id="handle" dir="ltr"></label>
+</div></details>
+<details>
+<summary>خلفيات جاهزة وصور مجانية</summary>
+<div style="display:grid;gap:10px;margin-top:10px">
+<label>خلفية مرسومة بالكود (بدون حقوق)<select id="bgpre"><option value="">— اختر —</option><option value="stars">سماء نجوم</option><option value="clouds">غروب وسحب</option><option value="dawn">فجر</option><option value="sea">بحر هادئ</option><option value="geo">نقش هندسي</option><option value="paper">ورق كريمي</option></select></label>
+<small>«شيل الصورة» فوق يرجّعها لبدون خلفية.</small>
+<div style="font-weight:600;font-size:14px">بحث صور من Pexels (مجاني)</div>
+<small>سجّل حسابًا مجانيًا في pexels.com/api وانسخ المفتاح. يُحفظ في متصفحك فقط. اختر مناظر طبيعية وتجنب أي صورة فيها وجوه.</small>
+<div class="row"><input type="text" id="pxkey" dir="ltr" placeholder="Pexels API key" style="flex:1"><input type="text" id="pxq" dir="ltr" placeholder="night sky, desert, sea…" style="flex:1"><button class="btn ghost" id="pxgo" type="button">بحث</button></div>
+<div id="pxmsg" class="chip" style="border:0;padding:0"></div><div id="pxres" class="row"></div>
+</div></details>
+<details>
+<summary>شرائح متعددة (كاروسيل)</summary>
+<div style="display:grid;gap:10px;margin-top:10px">
+<small>يقسّم «النص الرئيسي» إلى عدة صور بنفس الستايل مع ترقيم 1 / 5. افصل بين الشرائح بسطر فاضي أو بثلاث شرطات ---، أو اتركه يقسّم على حسب عدد الحروف.</small>
+<label>حد الحروف للشريحة<input type="text" id="slLim" value="240" inputmode="numeric"></label>
+<div class="row"><button class="btn" id="slBuild" type="button">جهّز الشرائح</button><button class="btn ghost" id="slZip" type="button" disabled>حمّل ZIP</button></div>
+<div id="slMsg" class="chip" style="border:0;padding:0"></div><div id="slides" class="row"></div>
+</div></details>
+<details>
+<summary>مشاريع محفوظة</summary>
+<div style="display:grid;gap:10px;margin-top:10px">
+<small>تُحفظ في متصفحك على هذا الجهاز فقط، بدون الصورة. للنقل بين الأجهزة استعمل التصدير والاستيراد.</small>
+<div class="row"><input type="text" id="projName" placeholder="اسم المشروع" style="flex:1"><button class="btn" id="projSave" type="button">احفظ</button></div>
+<div class="row"><select id="projSel" style="flex:1"></select><button class="btn ghost" id="projLoad" type="button">افتح</button><button class="btn ghost" id="projDup" type="button">انسخ</button><button class="btn ghost" id="projDel" type="button">احذف</button></div>
+<div class="row"><button class="btn ghost" id="projExp" type="button">تصدير الكل</button><label class="btn ghost" style="display:inline-flex;align-items:center">استيراد<input type="file" id="projImp" accept="application/json" hidden></label></div>
+<div id="projMsg" class="chip" style="border:0;padding:0"></div>
+</div></details>
+<details open>
+<summary>فاحص الأخطاء (تنبيهات فقط)</summary>
+<div style="display:grid;gap:10px;margin-top:10px">
+<small>الآيات توضع بين ﴿ ﴾ وتُقارن حرفيًا بنص مصحف Tanzil. الأحاديث لا يحكم عليها الفاحص: يعطيك روابط الدرر السنية وsunnah.com وبحثًا في مجموعة مفتوحة. الفاحص لا يغني عن مراجعة مصحف وكتب موثوقة.</small>
+<div class="row"><button class="btn" id="chkRun" type="button">افحص النص</button></div>
+<div id="chkOut" style="font-size:15px"></div>
+</div></details>
 </section>
 <section class="prev" aria-label="المعاينة">
 <img id="out" alt="معاينة المنشور">
@@ -101,15 +166,17 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <div id="msg"></div>
 </section>
 </main>
+<footer>نص القرآن المستخدم في الفحص: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a> (Simple 1.1، رخصة CC BY 3.0، غير معدَّل). الأحاديث: مجموعة <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener">fawazahmed0/hadith-api</a> المفتوحة. صور اختيارية من <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>.</footer>
 <canvas id="cv" hidden></canvas>
+<script src="checker.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
-const W=1080;
+let W=1080;
 let style='A',img=null;
-const defaults={title:'لا تنسَ صيام يوم الخميس',intro:'عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال:',main:'«تُعرَضُ الأعمالُ يومَ الاثنينِ والخميسِ، فأُحِبُّ أن يُعرَضَ عملي وأنا صائمٌ»',src:'رواه الترمذي',hl:'الاثنين, والخميس',rows:'',imgpos:'bottom',qtheme:'paper'};
-const fields=['title','intro','main','src','hl','rows','imgpos','qtheme'];
+const defaults={title:'لا تنسَ صيام يوم الخميس',intro:'عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال:',main:'«تُعرَضُ الأعمالُ يومَ الاثنينِ والخميسِ، فأُحِبُّ أن يُعرَضَ عملي وأنا صائمٌ»',src:'رواه الترمذي',hl:'الاثنين, والخميس',rows:'',imgpos:'bottom',qtheme:'paper',ctype:'',grade:'',badgeOn:'1',palette:'night',ornament:'auto',fontH:'Cairo',fontB:'Amiri',logoMode:'auto',handle:'@awbah_notes',blocks:''};
+const fields=['title','intro','main','src','hl','rows','imgpos','qtheme','ctype','grade','badgeOn','palette','ornament','fontH','fontB','logoMode','handle','blocks'];
 let saved={};try{saved=JSON.parse(localStorage.getItem('awbah-tpl')||'{}')}catch(e){}
 fields.forEach(f=>$(f).value=saved[f]??defaults[f]);
 if(saved.style)style=saved.style;if(saved.size)$('size').value=saved.size;
@@ -118,9 +185,10 @@ A:'Realistic, softly lit still life of [dates in a carved wooden bowl], centered
 B:'Soft abstract watercolor background on textured paper, wide diagonal washes of dusty pink, sage green and muted slate blue, very calm, lots of empty space, subtle paper grain. No text, no letters, no logos, no watermark. Vertical 4:5.',
 C:'Textured gouache / oil painting, deep blue night scene: [a man leaning on an old window under a glowing lantern], warm light against cool blue shadows, the figure seen from behind or in shadow with no visible face, cinematic and quiet. Keep the lower half darker and simple for text. No text, no letters, no logos, no watermark. Vertical 4:5.',
 D:'Realistic still life of [a glass of water, dates in a small bowl and prayer beads], isolated on a plain light warm-grey background, soft natural shadow, clean and calm, high detail. No text, no letters, no logos, no watermark. Landscape 4:3.',
-E:'Soft abstract background for a quote card: [warm cream handmade paper with faint watercolor stains / deep green night sky with soft light], very calm, minimal, lots of empty space, subtle texture. No text, no letters, no logos, no watermark. Vertical 4:5.'};
+F:'Soft abstract dark background with gentle texture and lots of empty space, [night sky / deep green paper], no objects in the center. No text, no letters, no logos, no watermark. Vertical 4:5.',G:'Quiet atmospheric background for a story card: [night desert under stars / lantern light on a wall], dark and calm, no people, no faces. No text, no letters, no logos, no watermark. Vertical 4:5.',H:'Soft dark background with a faint crescent and stars glow, very calm, empty centre for text. No text, no letters, no logos, no watermark. Vertical 4:5.',I:'Deep green or deep blue background with subtle Islamic geometric pattern, calm, empty centre. No text, no letters, no logos, no watermark. Vertical 4:5.',J:'Wide cinematic landscape background [desert dunes at dusk / starry sky over the sea], dark lower half for text, no people. No text, no letters, no logos, no watermark. Landscape 16:9.',E:'Soft abstract background for a quote card: [warm cream handmade paper with faint watercolor stains / deep green night sky with soft light], very calm, minimal, lots of empty space, subtle texture. No text, no letters, no logos, no watermark. Vertical 4:5.'};
 const strip=s=>s.replace(/[ً-ْٰـ«»"“”'،؛.,:!؟?()]/g,'');
-const F=(w,s,f)=>`${w} ${s}px ${f}`;
+const fam=f=>f[0]==='!'?f.slice(1):f==='Cairo'?($('fontH').value||'Cairo'):f==='Amiri'?($('fontB').value||'Amiri'):f;
+const F=(w,s,f)=>`${w} ${s}px "${fam(f)}",serif`;
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function cover(im,x,y,w,h){const s=Math.max(w/im.width,h/im.height),iw=im.width*s,ih=im.height*s;ctx.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih)}
 function wrap(text,font,maxW){ctx.font=font;const out=[];for(const para of text.split('\n')){let line='';const tk=[];for(const w of para.split(/\s+/).filter(Boolean)){if(/^(هـ|ه|م)$/.test(w)&&tk.length)tk[tk.length-1]+='\u00a0'+w;else tk.push(w)}for(const w of tk){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}if(line)out.push(line);const L=out.length;if(L>=2&&out.length-1>=0){const last=out[L-1],prev=out[L-2];if(last.split(' ').length===1&&prev.split(' ').length>2){const pw=prev.split(' ');const mv=pw.pop();const nl=mv+' '+last;if(ctx.measureText(nl).width<=maxW){out[L-2]=pw.join(' ');out[L-1]=nl}}}}return out}
@@ -142,17 +210,18 @@ const logo=new Image();logo.onload=()=>render();logo.src='data:image/png;base64,
 const tinted={};function tint(c){if(tinted[c])return tinted[c];const t=document.createElement('canvas');t.width=logo.naturalWidth;t.height=logo.naturalHeight;const x=t.getContext('2d');x.drawImage(logo,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,t.width,t.height);return tinted[c]=t}
 let pendingSign=null;
 function sign(cx,y,c1,c2,mono){pendingSign={cx,y,c1,c2,mono}}
-function drawSign(cx,y,c1,c2,mono){if(logo.complete&&logo.naturalWidth){const h=88,w=h*logo.naturalWidth/logo.naturalHeight;ctx.save();if(mono)ctx.drawImage(tint(mono),cx-w/2,y-74,w,h);else{ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=10;ctx.shadowOffsetY=2;ctx.drawImage(logo,cx-w/2,y-74,w,h)}ctx.restore()}else center('أَوْبَة',F(700,40,'Amiri'),c1,cx,y);center('@awbah_notes',F(600,22,'Cairo'),c2,cx,y+38,'ltr')}
+function drawSign(cx,y,c1,c2,mono){const m=$('logoMode').value,hd=$('handle').value.trim();if(m!=='handle'){if(logo.complete&&logo.naturalWidth){const h=88,w=h*logo.naturalWidth/logo.naturalHeight;ctx.save();if(mono)ctx.drawImage(tint(mono),cx-w/2,y-74,w,h);else{ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=10;ctx.shadowOffsetY=2;ctx.drawImage(logo,cx-w/2,y-74,w,h)}ctx.restore()}else center('أَوْبَة',F(700,40,'Amiri'),c1,cx,y)}
+ if(hd)center(hd,F(600,22,'Cairo'),c2,cx,m==='handle'?y:y+38,'ltr')}
 function busy(x,y,w,h){let worst=0,lum=0;for(let r=0;r<2;r++)for(let c=0;c<3;c++){const b=busy1(x+c*w/3,y+r*h/2,w/3,h/2);worst=Math.max(worst,b.score);lum+=b.lum/6}return{score:worst,lum}}
 function busy1(x,y,w,h){x=Math.max(0,Math.round(x));y=Math.max(0,Math.round(y));w=Math.min(W-x,Math.round(w));h=Math.min(cv.height-y,Math.round(h));
  const d=ctx.getImageData(x,y,w,h).data,L=k=>.299*d[k]+.587*d[k+1]+.114*d[k+2];let s=0,n=0,lum=0;
  for(let yy=0;yy<h-4;yy+=3)for(let xx=0;xx<w-4;xx+=3){const k=(yy*w+xx)*4,l=L(k);lum+=l;s+=Math.abs(l-L(k+12))+Math.abs(l-L(k+w*12));n++}
  return{score:n?s/n:999,lum:n?lum/n/255:.5}}
-function placeLogo(H){if(!pendingSign)return;const p=pendingSign;pendingSign=null;
+function placeLogo(H){if(!pendingSign)return;const p=pendingSign;pendingSign=null;if($('logoMode').value==='none')return;
  const c=[{cx:p.cx,y:p.y,def:1},{cx:W*.17,y:158},{cx:W*.83,y:158},{cx:W*.17,y:H-100},{cx:W*.83,y:H-100},{cx:W/2,y:H-100}];
  let best=null;for(const k of c){const b=busy(k.cx-108,k.y-86,216,140),sc=b.score*(k.def?.75:1);if(!best||sc<best.sc)best={...k,sc,lum:b.lum}}
  const light=best.lum>.55;drawSign(best.cx,best.y,p.c1,light?'rgba(45,45,45,.75)':'rgba(255,255,255,.85)',light?(p.mono||'#3d2a2f'):null)}
-const v=id=>$(id).value.trim();
+const ov={};const v=id=>(id in ov?ov[id]:$(id).value).trim();
 function drawA(H){
  const g=ctx.createRadialGradient(W*.7,H*.15,50,W*.5,H*.4,H*.9);g.addColorStop(0,'#8e2d4c');g.addColorStop(1,'#5a1730');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  const topH=H*.48;let tx=W/2,tw=W-160;
@@ -256,10 +325,165 @@ function drawE(H){
  if(v('intro')){ctx.font=F(800,38,'Cairo');ctx.fillStyle=P.acc;ctx.textAlign='right';ctx.direction='rtl';ctx.fillText(v('intro'),R,ay+40);ay+=64}
  if(v('src')){ctx.font=F(700,28,'Amiri');ctx.fillStyle=P.mute;ctx.textAlign='right';ctx.direction='rtl';ctx.fillText(v('src'),R,ay+30)}
  sign(W*.17,H-100,P.acc,P.mute,P.mono)}
+// ===================== إضافات النسخة الجديدة =====================
+const FONTS_H=['Cairo','El Messiri','Reem Kufi','Aref Ruqaa'];
+const FONTS_B=['Amiri','Noto Naskh Arabic','Scheherazade New','Lateef','Markazi Text','Aref Ruqaa'];
+const FONTS_ALL=['Cairo','El Messiri','Reem Kufi','Aref Ruqaa','Amiri','Amiri Quran','Noto Naskh Arabic','Scheherazade New','Lateef','Markazi Text'];
+const loadFont=n=>Promise.all([400,700].map(w=>document.fonts.load(`${w} 40px "${n}"`)));
+const PAL={
+ night:{n:'ليلي ذهبي',bg1:'#0b1026',bg2:'#1b2650',ink:'#f6ecd8',acc:'#e6c27a',mute:'rgba(246,236,216,.72)',light:false},
+ emerald:{n:'زمردي',bg1:'#0e2a24',bg2:'#175043',ink:'#f2ead8',acc:'#d4b26a',mute:'rgba(242,234,216,.72)',light:false},
+ maroon:{n:'عنابي',bg1:'#5a1730',bg2:'#8e2d4c',ink:'#fff6ea',acc:'#e8c98a',mute:'rgba(255,246,234,.75)',light:false},
+ sea:{n:'بحري',bg1:'#10323a',bg2:'#1f5f68',ink:'#f1f3ee',acc:'#e9c88b',mute:'rgba(241,243,238,.75)',light:false},
+ paper:{n:'ورقي',bg1:'#f7f1e5',bg2:'#ece2d0',ink:'#2c2622',acc:'#8a5a3b',mute:'#7a6a5c',mark:'#f1d48a',light:true},
+ sage:{n:'أخضر فاتح',bg1:'#eef0e6',bg2:'#d9e0d0',ink:'#2e3d33',acc:'#3f7a55',mute:'#5d6f61',mark:'#cfe3b8',light:true}
+};
+const pal=()=>PAL[$('palette').value]||PAL.night;
+const ornKind=()=>{let k=$('ornament').value;if(k==='auto')k={F:'none',G:'frame',H:'moon',I:'arch',J:'star'}[style]||'none';return k};
+// ---- زخارف مرسومة بالكود
+function star8(cx,cy,r,fill){ctx.save();ctx.translate(cx,cy);const s=r*1.4142;for(let k=0;k<2;k++){ctx.save();ctx.rotate(k*Math.PI/4);ctx.beginPath();ctx.rect(-s/2,-s/2,s,s);fill?ctx.fill():ctx.stroke();ctx.restore()}ctx.restore()}
+function crescent(cx,cy,r){ctx.save();ctx.beginPath();ctx.rect(cx-r*2,cy-r*2,r*4,r*4);ctx.arc(cx+r*.42,cy-r*.12,r*.82,0,Math.PI*2,true);ctx.clip();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.restore()}
+function divider(cx,y,w,P){ctx.save();ctx.strokeStyle=P.acc;ctx.fillStyle=P.acc;ctx.lineWidth=2;ctx.globalAlpha=.85;ctx.beginPath();ctx.moveTo(cx-w/2,y);ctx.lineTo(cx-16,y);ctx.moveTo(cx+16,y);ctx.lineTo(cx+w/2,y);ctx.stroke();star8(cx,y,8,true);ctx.restore()}
+function orn(kind,P,H){ctx.save();ctx.strokeStyle=P.acc;ctx.fillStyle=P.acc;ctx.lineWidth=3;
+ if(kind==='frame'){ctx.globalAlpha=.9;ctx.strokeRect(40,40,W-80,H-80);ctx.lineWidth=1.5;ctx.strokeRect(56,56,W-112,H-112);[[40,40],[W-40,40],[40,H-40],[W-40,H-40]].forEach(([x,y])=>star8(x,y,15,true))}
+ else if(kind==='arch'){const x0=64,x1=W-64,r=(x1-x0)/2,yT=64+r,yB=H-64;ctx.globalAlpha=.9;for(let k=0;k<2;k++){const o=k*16;ctx.lineWidth=k?1.5:3;ctx.beginPath();ctx.moveTo(x0+o,yB-o);ctx.lineTo(x0+o,yT);ctx.arc(W/2,yT,r-o,Math.PI,0);ctx.lineTo(x1-o,yB-o);ctx.closePath();ctx.stroke()}}
+ else if(kind==='star'){ctx.globalAlpha=.9;star8(W/2,118,34,false);ctx.lineWidth=2;star8(W/2,118,18,true);ctx.beginPath();ctx.moveTo(W/2-Math.min(300,W*.3),118);ctx.lineTo(W/2-60,118);ctx.moveTo(W/2+60,118);ctx.lineTo(W/2+Math.min(300,W*.3),118);ctx.stroke()}
+ else if(kind==='moon'){ctx.globalAlpha=.95;crescent(W/2,128,52);star8(W/2+112,98,10,true);star8(W/2-112,150,7,true);star8(W/2+70,170,5,true)}
+ ctx.restore()}
+function area(kind,H){const wide=W>H;
+ if(kind==='arch'&&!wide)return{top:430,bot:H-170,m:150};
+ if(kind==='frame')return{top:wide?110:130,bot:H-(wide?110:200),m:wide?150:120};
+ if(kind==='star'||kind==='moon')return{top:wide?190:230,bot:H-(wide?110:190),m:wide?150:120};
+ return{top:wide?90:120,bot:H-(wide?110:190),m:wide?150:110}}
+function bgPaint(P,H){const g=ctx.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,P.bg1);g.addColorStop(1,P.bg2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ if(img){cover(img,0,0,W,H);ctx.fillStyle=P.light?'rgba(247,241,229,.8)':'rgba(8,12,30,.66)';ctx.fillRect(0,0,W,H)}
+ let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;ctx.fillStyle=P.light?'rgba(90,60,30,.05)':'rgba(255,255,255,.035)';for(let k=0;k<2000;k++)ctx.fillRect(rnd()*W,rnd()*H,1.6,1.6);
+ const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,P.light?'rgba(120,90,50,.12)':'rgba(0,0,0,.35)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}
+// ---- قوالب البطاقات G H I J
+function drawCard(H,o){const P=pal();bgPaint(P,H);const kind=ornKind();orn(kind,P,H);
+ const A=area(kind,H),mw=W-2*A.m,R=W-A.m,cx=W/2,al=o.align,X=al==='right'?R:cx,mode=P.light?'mark':'',hl=P.light?P.mark:P.acc;let y=A.top;
+ if(v('title')){const tf=fit(v('title'),800,'Cairo',mw,H*.2,o.ts||60,28,1.3);y=rich(tf.lines,F(800,tf.size,'Cairo'),tf.size,X,y,1.3,P.acc,P.acc,'',al)+10;divider(cx,y+10,Math.min(300,mw*.4),P);y+=36}
+ if(v('intro')){const il=wrap(v('intro'),F(700,34,'Cairo'),mw);y=rich(il,F(700,34,'Cairo'),34,X,y,1.5,P.mute,P.mute,'',al)+22}
+ const hasS=!!v('src'),bot=A.bot-(hasS?72:0);let txt=v('main');const fam=o.fam||'Amiri';
+ if(o.brackets&&txt&&!/[﴿﴾]/.test(txt))txt='﴿'+txt.replace(/^[«"“]|[»"”]$/g,'')+'﴾';
+ const fontKey=fam==='Amiri'?'Amiri':'!'+fam;const lh=o.lh||1.85;
+ const m=fit(txt,o.wt||400,fontKey,mw,bot-y,o.max||64,28,lh);const mh=m.lines.length*m.size*lh;
+ const ty=y+Math.max(0,(bot-y-mh)/2);
+ const end=rich(m.lines,F(o.wt||400,m.size,fontKey),m.size,X,ty,lh,P.ink,hl,mode,al);
+ if(hasS)center(v('src'),F(700,32,'Amiri'),P.mute,cx,Math.min(end+60,A.bot+12));
+ sign(cx,H-(W>H?70:96),P.acc,P.mute,P.light?'#5b4636':null)}
+const drawG=H=>drawCard(H,{align:'right',max:56,lh:1.95,wt:400});
+const drawH=H=>drawCard(H,{align:'center',max:70,lh:1.8,wt:700});
+const drawI=H=>drawCard(H,{align:'center',max:72,lh:1.85,wt:400,fam:'Amiri Quran',brackets:true});
+const drawJ=H=>drawCard(H,{align:'center',max:52,lh:1.7,wt:400,ts:150});
+// ---- تصميم حر
+let blocks=[];let hitRects=[];
+function loadBlocks(){try{blocks=JSON.parse($('blocks').value||'[]')}catch(e){blocks=[]}if(!blocks.length)blocks=defBlocks()}
+function defBlocks(){const P=pal();return[
+ {t:v('title')||'العنوان',f:'Cairo',s:76,c:P.acc,a:'center',x:50,y:20,w:84,wt:800,sh:1,o:100},
+ {t:v('main')||'اكتب النص هنا',f:'Amiri',s:60,c:P.ink,a:'center',x:50,y:50,w:80,wt:400,sh:1,o:100},
+ {t:v('src')||'المصدر',f:'Amiri',s:34,c:P.mute.startsWith('#')?P.mute:P.ink,a:'center',x:50,y:82,w:70,wt:700,sh:0,o:90}]}
+function saveBlocks(){$('blocks').value=JSON.stringify(blocks)}
+function drawFree(H){const P=pal();bgPaint(P,H);const kind=ornKind();orn(kind==='arch'&&W>H?'frame':kind,P,H);hitRects=[];
+ blocks.forEach(b=>{if(!b.t)return;ctx.save();ctx.globalAlpha=(b.o??100)/100;const font=F(b.wt||400,b.s,'!'+b.f),w=W*b.w/100,lines=wrap(b.t,font,w),lh=1.6,tot=lines.length*b.s*lh;
+  ctx.font=font;ctx.direction='rtl';ctx.textBaseline='alphabetic';ctx.fillStyle=b.c;
+  if(b.sh){ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=b.s*.14;ctx.shadowOffsetY=2}
+  const cxp=W*b.x/100,ty=H*b.y/100-tot/2;let ex=cxp;ctx.textAlign=b.a==='right'?'right':b.a==='left'?'left':'center';if(b.a==='right')ex=cxp+w/2;if(b.a==='left')ex=cxp-w/2;
+  let maxw=0;lines.forEach((l,i)=>{ctx.fillText(l,ex,ty+i*b.s*lh+b.s*1.1);maxw=Math.max(maxw,ctx.measureText(l).width)});
+  hitRects.push({b,x0:cxp-w/2,x1:cxp+w/2,y0:ty,y1:ty+tot});ctx.restore()});
+ sign(W/2,H-(W>H?70:96),P.acc,P.mute,P.light?'#5b4636':null)}
+function blocksUI(){const box=$('blocksUI');box.innerHTML='';
+ blocks.forEach((b,i)=>{const d=document.createElement('div');d.style.cssText='border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px';
+  d.innerHTML=`<div class="row"><b>${i+1}</b><textarea style="min-height:54px;flex:1" data-k="t"></textarea><button class="btn ghost" type="button" data-del="1">حذف</button></div>
+  <div class="row"><select data-k="f">${FONTS_ALL.map(f=>`<option>${f}</option>`).join('')}</select><select data-k="wt"><option value="400">عادي</option><option value="700">عريض</option><option value="900">أعرض</option></select><select data-k="a"><option value="center">وسط</option><option value="right">يمين</option><option value="left">يسار</option></select><input type="color" data-k="c" title="اللون"></div>
+  <label>الحجم <input type="range" min="20" max="180" data-k="s"></label><label>أفقيًا <input type="range" min="0" max="100" data-k="x"></label><label>رأسيًا <input type="range" min="0" max="100" data-k="y"></label><label>العرض <input type="range" min="20" max="100" data-k="w"></label><label>الشفافية <input type="range" min="10" max="100" data-k="o"></label><label class="row" style="align-items:center"><input type="checkbox" data-k="sh"> ظل خلف النص</label>`;
+  d.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!b[k];else el.value=b[k];
+   el.addEventListener('input',async()=>{if(el.type==='checkbox')b[k]=el.checked?1:0;else if(['s','x','y','w','o','wt'].includes(k))b[k]=+el.value;else b[k]=el.value;if(k==='f')await loadFont(b.f);saveBlocks();later()})});
+  d.querySelector('[data-del]').onclick=()=>{blocks.splice(i,1);saveBlocks();blocksUI();render()};box.appendChild(d)})}
+$('addBlock').addEventListener('click',()=>{blocks.push({t:'نص جديد',f:'Amiri',s:56,c:pal().ink,a:'center',x:50,y:50,w:70,wt:400,sh:1,o:100});saveBlocks();blocksUI();render()});
+$('fromFields').addEventListener('click',()=>{blocks=defBlocks();saveBlocks();blocksUI();render()});
+$('palBlocks').addEventListener('click',()=>{const P=pal();blocks.forEach((b,i)=>b.c=i===0?P.acc:P.ink);saveBlocks();blocksUI();render()});
+// سحب النص على المعاينة
+{let drag=null;const out=$('out');
+ const pt=e=>{const r=out.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*cv.height]};
+ out.addEventListener('pointerdown',e=>{if(style!=='F')return;const[x,y]=pt(e);for(let i=hitRects.length-1;i>=0;i--){const h=hitRects[i];if(x>=h.x0&&x<=h.x1&&y>=h.y0&&y<=h.y1){drag={b:h.b,dx:x-W*h.b.x/100,dy:y-cv.height*h.b.y/100};out.setPointerCapture(e.pointerId);e.preventDefault();return}}});
+ out.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=pt(e);drag.b.x=Math.max(0,Math.min(100,Math.round((x-drag.dx)/W*100)));drag.b.y=Math.max(0,Math.min(100,Math.round((y-drag.dy)/cv.height*100)));if(!drag.raf)drag.raf=requestAnimationFrame(()=>{if(drag){drag.raf=0;render()}})});
+ const end=()=>{if(drag){saveBlocks();blocksUI();drag=null;render()}};out.addEventListener('pointerup',end);out.addEventListener('pointercancel',end)}
+// ---- شارة نوع المحتوى
+const TYPES={quran:['آية','#1f6b4a'],hadith:['حديث','#7a2140'],athar:['أثر','#7a5a1f'],hikaya:['حُكي · ليس بحديث','#6a4a7a'],dua:['دعاء','#2a4a7a'],fawaid:['فائدة','#555555']};
+function drawBadge(){const k=$('ctype').value,t=TYPES[k];if(!t||$('badgeOn').value!=='1')return;let label=t[0];if(k==='hadith'&&$('grade').value.trim())label+=' · '+$('grade').value.trim();
+ ctx.save();ctx.font=F(700,26,'Cairo');ctx.direction='rtl';const w=ctx.measureText(label).width+40,h=42,x=W-26-w,y=14;ctx.fillStyle=t[1];rr(x,y,w,h,21);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x+w/2,y+h/2+2);ctx.restore()}
+let slide=null;
+function drawCounter(){if(!slide)return;ctx.save();const label=slide.i+' / '+slide.n;ctx.font=F(700,26,'Cairo');ctx.direction='ltr';const w=ctx.measureText(label).width+36,h=42,x=26,y=14;ctx.fillStyle='rgba(0,0,0,.55)';rr(x,y,w,h,21);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x+w/2,y+h/2+2);ctx.restore()}
+// ---- الرسم الكامل (يُستعمل للمعاينة والشرائح)
+const DRAW={A:drawA,B:drawB,C:drawC,D:drawD,E:drawE,F:drawFree,G:drawG,H:drawH,I:drawI,J:drawJ};
+let sizeNote='';
+function fontGuard(){const need=new Set([$('fontH').value,$('fontB').value]);if(style==='I')need.add('Amiri Quran');if(style==='F')blocks.forEach(b=>need.add(b.f));
+ const miss=[...need].filter(n=>n&&!document.fonts.check(`700 40px "${n}"`));if(miss.length&&!fontGuard.busy){fontGuard.busy=1;Promise.all(miss.map(loadFont)).finally(()=>{fontGuard.busy=0;render()})}}
+function drawNow(){const sz=$('size').value;let w=1080,H=+sz;sizeNote='';
+ if(sz==='L'){w=1920;H=1080;if('ABCDE'.includes(style)){w=1080;H=1080;sizeNote='هذا الستايل للأحجام الطولية، فاتعمل مربع. العريض للستايلات الجديدة (ج، ح، ط، ي، حر).'}}
+ W=w;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
+ if(style==='F'&&!hitRects.length&&!blocks.length)loadBlocks();
+ DRAW[style](H);placeLogo(H);drawBadge();drawCounter();fontGuard();return H}
+// ---- خلفيات جاهزة
+function makeBg(kind){const c=document.createElement('canvas'),w=1080,h=1350;c.width=w;c.height=h;const x=c.getContext('2d');let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const grad=(a,b,ang=1)=>{const g=x.createLinearGradient(0,0,w*.3,h);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,w,h)};
+ if(kind==='stars'){grad('#050a1f','#1b2a5c');for(let i=0;i<420;i++){x.globalAlpha=.3+rnd()*.7;x.fillStyle='#fff';const r=rnd()<.06?2.4:1.1;x.beginPath();x.arc(rnd()*w,rnd()*h*.85,r,0,7);x.fill()}x.globalAlpha=1;const g=x.createRadialGradient(w*.75,h*.18,10,w*.75,h*.18,260);g.addColorStop(0,'rgba(255,240,200,.55)');g.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}
+ else if(kind==='clouds'){grad('#223a6b','#e2a77c');x.filter='blur(40px)';for(let i=0;i<14;i++){x.fillStyle=`rgba(255,255,255,${.1+rnd()*.18})`;x.beginPath();x.ellipse(rnd()*w,rnd()*h,160+rnd()*260,50+rnd()*80,0,0,7);x.fill()}x.filter='none'}
+ else if(kind==='dawn'){grad('#14214f','#f3b88f');const g=x.createRadialGradient(w*.5,h*.92,10,w*.5,h*.92,520);g.addColorStop(0,'rgba(255,224,160,.8)');g.addColorStop(1,'rgba(255,224,160,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}
+ else if(kind==='sea'){grad('#0e3b46','#2d8590');x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=3;for(let r=0;r<22;r++){x.beginPath();for(let k=0;k<=w;k+=12){const yy=h*.35+r*46+Math.sin(k/90+r)*14;k?x.lineTo(k,yy):x.moveTo(k,yy)}x.stroke()}}
+ else if(kind==='geo'){grad('#0e2a24','#173f36');x.strokeStyle='rgba(212,178,106,.35)';x.lineWidth=2;const s=120;for(let gy=0;gy<h/s+1;gy++)for(let gx=0;gx<w/s+1;gx++){const cx=gx*s,cy=gy*s;for(let k=0;k<2;k++){x.save();x.translate(cx,cy);x.rotate(k*Math.PI/4);x.strokeRect(-s*.42,-s*.42,s*.84,s*.84);x.restore()}x.beginPath();x.arc(cx,cy,s*.2,0,7);x.stroke()}}
+ else{grad('#f7f1e5','#e8dcc4');x.filter='blur(60px)';for(let i=0;i<7;i++){x.fillStyle=`rgba(170,120,70,${.05+rnd()*.07})`;x.beginPath();x.ellipse(rnd()*w,rnd()*h,120+rnd()*200,80+rnd()*140,0,0,7);x.fill()}x.filter='none';for(let i=0;i<4000;i++){x.fillStyle='rgba(90,60,30,.05)';x.fillRect(rnd()*w,rnd()*h,1.5,1.5)}}
+ return c}
+$('bgpre').addEventListener('change',()=>{const k=$('bgpre').value;if(!k){return}const c=makeBg(k),im=new Image();im.onload=()=>{img=im;render()};im.src=c.toDataURL('image/jpeg',.92)});
+// بحث صور Pexels (مفتاح مجاني يخزَّن في متصفحك فقط)
+try{$('pxkey').value=localStorage.getItem('awbah-pexels')||''}catch(e){}
+$('pxgo').addEventListener('click',async()=>{const key=$('pxkey').value.trim(),q=$('pxq').value.trim();if(!key||!q){$('pxmsg').textContent='اكتب المفتاح وكلمات البحث (بالإنجليزي أحسن)';return}
+ try{localStorage.setItem('awbah-pexels',key)}catch(e){}$('pxmsg').textContent='جاري البحث…';
+ try{const r=await fetch('https://api.pexels.com/v1/search?per_page=12&orientation='+($('size').value==='L'?'landscape':'portrait')+'&query='+encodeURIComponent(q),{headers:{Authorization:key}});if(!r.ok)throw new Error('رد '+r.status);const j=await r.json();const box=$('pxres');box.innerHTML='';
+  $('pxmsg').textContent=j.photos.length?'اختر صورة. تجنب أي صورة فيها وجوه.':'لا نتائج';
+  j.photos.forEach(p=>{const im=document.createElement('img');im.src=p.src.medium;im.alt=p.alt||'';im.style.cssText='width:84px;height:110px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent';im.title=p.photographer;
+   im.onclick=()=>{const full=new Image();full.crossOrigin='anonymous';full.onload=()=>{img=full;render();$('pxmsg').textContent='الصورة: '+p.photographer+' على Pexels (الترخيص يسمح بالاستخدام دون نسب، والنسب تقدير اختياري)'};full.onerror=()=>$('pxmsg').textContent='تعذر تحميل الصورة';full.src=p.src.large};box.appendChild(im)})}
+ catch(e){$('pxmsg').textContent='تعذر البحث: '+e.message+' (تأكد من المفتاح)'}});
+// ---- شرائح متعددة + ZIP
+function splitSlides(text,lim){const parts=text.split(/\n\s*\n|\n?-{3,}\n?/).map(s=>s.trim()).filter(Boolean),out=[];
+ parts.forEach(p=>{if(p.length<=lim){out.push(p);return}const sents=p.split(/(?<=[.؟!…۔،؛])\s+/);let cur='';sents.forEach(s=>{if(cur&&(cur+' '+s).length>lim){out.push(cur);cur=s}else cur=cur?cur+' '+s:s});if(cur)out.push(cur)});return out}
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function makeZip(files){const enc=new TextEncoder(),chunks=[],cd=[];let off=0;
+ files.forEach(f=>{const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);chunks.push(lh.buffer,nm,f.data);
+  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);cd.push(ch.buffer,nm);off+=30+nm.length+sz});
+ const cds=cd.reduce((a,c)=>a+(c.byteLength??c.length),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cds,true);e.setUint32(16,off,true);
+ return new Blob([...chunks,...cd,e.buffer],{type:'application/zip'})}
+let slideBlobs=[];
+const blobOf=()=>new Promise(r=>cv.toBlob(r,'image/png'));
+async function buildSlides(){const lim=+$('slLim').value||240,parts=splitSlides($('main').value,lim);if(!parts.length){$('slMsg').textContent='النص الرئيسي فاضي';return}
+ const box=$('slides');box.innerHTML='';slideBlobs=[];const sv={main:ov.main,intro:ov.intro,src:ov.src};
+ for(let i=0;i<parts.length;i++){ov.main=parts[i];ov.intro=i===0?$('intro').value:'';ov.src=i===parts.length-1?$('src').value:'';slide={i:i+1,n:parts.length};drawNow();const b=await blobOf();slideBlobs.push(b);const im=document.createElement('img');im.src=URL.createObjectURL(b);im.style.cssText='width:110px;border-radius:8px';box.appendChild(im)}
+ delete ov.main;delete ov.intro;delete ov.src;slide=null;render();$('slMsg').textContent=parts.length+' شرائح جاهزة. راجعها ثم حمّل الـ ZIP.';$('slZip').disabled=false}
+$('slBuild').addEventListener('click',buildSlides);
+$('slZip').addEventListener('click',async()=>{if(!slideBlobs.length)return;const files=[];for(let i=0;i<slideBlobs.length;i++)files.push({name:`awbah-slide-${String(i+1).padStart(2,'0')}.png`,data:new Uint8Array(await slideBlobs[i].arrayBuffer())});
+ const a=document.createElement('a');a.href=URL.createObjectURL(makeZip(files));a.download='awbah-slides.zip';document.body.appendChild(a);a.click();a.remove()});
+// ---- مشاريع محفوظة
+const PK='awbah-projects';const projs=()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){return{}}};
+function getState(){const o={style,size:$('size').value};fields.forEach(f=>o[f]=$(f).value);return o}
+function setState(o){style=o.style||'A';$('size').value=o.size||'1350';fields.forEach(f=>$(f).value=o[f]??defaults[f]??'');loadBlocks();blocksUI();render()}
+function projList(){const p=projs(),s=$('projSel');s.innerHTML='<option value="">— اختر مشروعًا —</option>'+Object.keys(p).map(k=>`<option>${k.replace(/</g,'&lt;')}</option>`).join('')}
+$('projSave').addEventListener('click',()=>{const n=$('projName').value.trim();if(!n){$('projMsg').textContent='اكتب اسمًا';return}const p=projs();p[n]=getState();try{localStorage.setItem(PK,JSON.stringify(p));$('projMsg').textContent='اتحفظ المشروع (من غير الصورة)'}catch(e){$('projMsg').textContent='تعذر الحفظ'}projList();$('projSel').value=n});
+$('projLoad').addEventListener('click',()=>{const n=$('projSel').value,p=projs();if(p[n]){setState(p[n]);$('projName').value=n}});
+$('projDup').addEventListener('click',()=>{const n=$('projSel').value,p=projs();if(!p[n])return;let m=n+' (نسخة)';p[m]=p[n];localStorage.setItem(PK,JSON.stringify(p));projList();$('projSel').value=m});
+$('projDel').addEventListener('click',()=>{const n=$('projSel').value,p=projs();if(!p[n])return;if(!confirm('حذف «'+n+'»؟'))return;delete p[n];localStorage.setItem(PK,JSON.stringify(p));projList()});
+$('projExp').addEventListener('click',()=>{const b=new Blob([JSON.stringify(projs(),null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='awbah-projects.json';document.body.appendChild(a);a.click();a.remove()});
+$('projImp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const p=projs();Object.assign(p,j);localStorage.setItem(PK,JSON.stringify(p));projList();$('projMsg').textContent='تم الاستيراد'}catch(x){$('projMsg').textContent='ملف غير صالح'}});
+projList();
+// ---- خطوط
+['fontH','fontB'].forEach(id=>$(id).addEventListener('change',async()=>{await loadFont($(id).value);render()}));
+loadBlocks();blocksUI();
+
 let url=null;
 function render(){
- const H=+$('size').value;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
- ({A:drawA,B:drawB,C:drawC,D:drawD,E:drawE})[style](H);placeLogo(H);
+ const H=drawNow();
+ $('fBox').style.display=style==='F'?'grid':'none';$('out').style.touchAction=style==='F'?'none':'';$('msg').textContent=sizeNote||$('msg').textContent;
  $('eBox').hidden=style!=='E';$('eBox').style.display=style==='E'?'grid':'none';$('dBox').hidden=style!=='D';$('dBox').style.display=style==='D'?'grid':'none';
  cv.toBlob(b=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('out').src=url;$('out').dataset.blob='1';lastBlob=b},'image/png');
  $('prompt').textContent=prompts[style];
@@ -275,7 +499,7 @@ $('pBid').addEventListener('click',()=>{let d=today();for(let i=0;i<40&&!(hij(d)
 $('pMT').addEventListener('click',()=>{let d=today();const out=[];for(let i=0;i<8&&out.length<2;i++){const x=addD(d,i);if([1,4].includes(x.getDay()))out.push(x)}
  out.sort((a,b)=>a-b);const rows=out.map(x=>`${dayName(x)} | ${hij(x).d} ${hMonth(x)} | الموافق ${greg(x)}`).join('\n');
  fillPreset({title:'لا تنسَ صيام الاثنين والخميس',intro:'مواعيد هذا الأسبوع',rows,main:'قال رسول الله ﷺ:\n«تُعرَضُ الأعمالُ يومَ الاثنينِ والخميسِ، فأُحِبُّ أن يُعرَضَ عملي وأنا صائمٌ»',src:'رواه الترمذي',hl:'الاثنين, والخميس'})});
-$('styles').addEventListener('click',e=>{const b=e.target.closest('button');if(b){style=b.dataset.s;render()}});
+$('styles').addEventListener('click',e=>{const b=e.target.closest('button');if(b){style=b.dataset.s;const d={G:'hikaya',H:'dua',I:'quran'}[style];if(d&&!$('ctype').value)$('ctype').value=d;render()}});
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{img=im;render()};im.src=URL.createObjectURL(f)});
 $('clear').addEventListener('click',()=>{img=null;$('file').value='';render()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(prompts[style]);$('msg').textContent='اتنسخ البرومبت'}catch(e){$('msg').textContent='حدد النص وانسخه يدويًا'}});
