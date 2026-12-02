@@ -122,8 +122,14 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <label>الزخرفة<select id="ornament"><option value="auto">حسب القالب</option><option value="none">بدون</option><option value="frame">إطار مزدوج</option><option value="arch">محراب</option><option value="star">نجمة ثمانية</option><option value="moon">هلال ونجوم</option></select></label>
 <label>خط العناوين<select id="fontH"><option value="Cairo">Cairo (الحالي)</option><option>El Messiri</option><option>Reem Kufi</option><option>Aref Ruqaa</option></select></label>
 <label>خط النص<select id="fontB"><option value="Amiri">Amiri (الحالي)</option><option>Noto Naskh Arabic</option><option>Scheherazade New</option><option>Lateef</option><option>Markazi Text</option><option>Aref Ruqaa</option></select></label>
-<label>الشعار<select id="logoMode"><option value="auto">الشعار + الاسم (تلقائي)</option><option value="handle">الاسم فقط</option><option value="none">بدون شعار</option></select></label>
+</div></details>
+<details>
+<summary>الشعار (إظهار / إخفاء / شعار آخر)</summary>
+<div style="display:grid;gap:10px;margin-top:10px">
+<label>العرض<select id="logoMode"><option value="auto">الشعار + الاسم</option><option value="logoonly">الشعار فقط</option><option value="handle">الاسم فقط</option><option value="none">بدون شعار</option></select></label>
 <label>الاسم تحت الشعار <input type="text" id="handle" dir="ltr"></label>
+<label>شعار آخر من جهازك <small>صورة PNG بخلفية شفافة أفضل. يُستعمل بدل شعار أوبة حتى تغلق الصفحة.</small><input type="file" id="logoFile" accept="image/*"></label>
+<div class="row"><button class="btn ghost" id="logoReset" type="button">ارجع لشعار أوبة</button><span id="logoMsg" class="chip" style="border:0"></span></div>
 </div></details>
 <details>
 <summary>خلفيات جاهزة وصور مجانية</summary>
@@ -211,7 +217,7 @@ const tinted={};function tint(c){if(tinted[c])return tinted[c];const t=document.
 let pendingSign=null;
 function sign(cx,y,c1,c2,mono){pendingSign={cx,y,c1,c2,mono}}
 function drawSign(cx,y,c1,c2,mono){const m=$('logoMode').value,hd=$('handle').value.trim();if(m!=='handle'){if(logo.complete&&logo.naturalWidth){const h=88,w=h*logo.naturalWidth/logo.naturalHeight;ctx.save();if(mono)ctx.drawImage(tint(mono),cx-w/2,y-74,w,h);else{ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=10;ctx.shadowOffsetY=2;ctx.drawImage(logo,cx-w/2,y-74,w,h)}ctx.restore()}else center('أَوْبَة',F(700,40,'Amiri'),c1,cx,y)}
- if(hd)center(hd,F(600,22,'Cairo'),c2,cx,m==='handle'?y:y+38,'ltr')}
+ if(hd&&m!=='logoonly')center(hd,F(600,22,'Cairo'),c2,cx,m==='handle'?y:y+38,'ltr')}
 function busy(x,y,w,h){let worst=0,lum=0;for(let r=0;r<2;r++)for(let c=0;c<3;c++){const b=busy1(x+c*w/3,y+r*h/2,w/3,h/2);worst=Math.max(worst,b.score);lum+=b.lum/6}return{score:worst,lum}}
 function busy1(x,y,w,h){x=Math.max(0,Math.round(x));y=Math.max(0,Math.round(y));w=Math.min(W-x,Math.round(w));h=Math.min(cv.height-y,Math.round(h));
  const d=ctx.getImageData(x,y,w,h).data,L=k=>.299*d[k]+.587*d[k+1]+.114*d[k+2];let s=0,n=0,lum=0;
@@ -480,6 +486,11 @@ projList();
 // ---- خطوط
 ['fontH','fontB'].forEach(id=>$(id).addEventListener('change',async()=>{await loadFont($(id).value);render()}));
 loadBlocks();blocksUI();
+
+const DEF_LOGO=logo.src;
+function setLogo(src,msg){logo.onload=()=>{Object.keys(tinted).forEach(k=>delete tinted[k]);render()};logo.src=src;$('logoMsg').textContent=msg||''}
+$('logoFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(!/^image\//.test(f.type)){$('logoMsg').textContent='الملف ليس صورة';return}const r=new FileReader();r.onload=()=>{if($('logoMode').value==='none'||$('logoMode').value==='handle')$('logoMode').value='logoonly';setLogo(r.result,'تم: '+f.name)};r.readAsDataURL(f)});
+$('logoReset').addEventListener('click',()=>{$('logoFile').value='';setLogo(DEF_LOGO,'رجع شعار أوبة')});
 
 let url=null;
 function render(){
