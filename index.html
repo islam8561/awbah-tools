@@ -269,7 +269,7 @@ function drawB(H){
  ctx.fillStyle='#f3efe9';ctx.fillRect(0,0,W,H);
  const sceneH=img?Math.round(H*.3):0;
  if(img){ctx.save();ctx.filter='blur(28px) saturate(.8)';cover(img,-60,-60,W+120,H+120);ctx.restore();ctx.fillStyle='rgba(246,241,233,.8)';ctx.fillRect(0,0,W,H);
-  ctx.save();ctx.globalAlpha=.95;ctx.drawImage(feather(W-112,sceneH,'bottom'),56,H-56-sceneH);ctx.restore()}
+  ctx.save();ctx.globalAlpha=.95;ctx.drawImage(feather(W-112,sceneH,'bottom','rgba(246,241,233,.55)'),56,H-56-sceneH);ctx.restore()}
  else{ctx.save();ctx.filter='blur(70px)';[['#eab4a8',W*.15,H*.08,520,260],['#c9d4c4',W*.55,H*.5,560,300],['#8fa6ad',W*.95,H*.95,640,360],['#f0cfc6',W*.9,H*.2,300,200]].forEach(([c,x,y,a,b])=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,a,b,-.5,0,7);ctx.fill()});ctx.restore()}
  ornAE(H,accD);
  ctx.strokeStyle=accD;ctx.lineWidth=4;ctx.strokeRect(56,56,W-112,H-112);
@@ -297,21 +297,23 @@ function contain(im,x,y,w,h){const s=Math.min(w/im.width,h/im.height),iw=im.widt
 function imgBg(){if(img._bg)return img._bg;const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(img,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,n=0;
  for(const[px,py]of[[0,0],[23,0],[0,1],[23,1],[1,0],[22,0]]){const i=(py*24+px)*4;r+=d[i];g+=d[i+1];b+=d[i+2];n++}r/=n;g/=n;b/=n;
  return img._bg={css:`rgb(${r|0},${g|0},${b|0})`,l:(.299*r+.587*g+.114*b)/255,a:d[3]}}
-function feather(w,h,mode){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+function feather(w,h,mode,wash){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
  const s=mode==='side'?Math.min(w/img.width,h/img.height):Math.max(w/img.width,h/img.height),iw=img.width*s,ih=img.height*s;
- x.drawImage(img,(w-iw)/2,mode==='side'?(h-ih)/2:(h-ih)*.55,iw,ih);x.globalCompositeOperation='destination-out';
+ x.drawImage(img,(w-iw)/2,mode==='side'?(h-ih)/2:(h-ih)*.55,iw,ih);
+ if(wash){x.fillStyle=wash;x.fillRect(0,0,w,h)}
+ x.globalCompositeOperation='destination-out';
  const fade=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(rx,ry,rw,rh)};
  const fx=mode==='side'?.16:.1,ft=mode==='side'?.16:.42,fb=mode==='side'?.16:0;
  fade(0,0,w*fx,0,0,0,w*fx,h);fade(w,0,w*(1-fx),0,w*(1-fx),0,w*fx,h);fade(0,0,0,h*ft,0,0,w,h*ft);if(fb)fade(0,h,0,h*(1-fb),0,h*(1-fb),w,h*fb);
- if(imgBg().l<.5){x.globalCompositeOperation='source-over';x.clearRect(0,0,w,h);x.save();x.beginPath();x.roundRect(0,0,w,h,28);x.clip();const k=Math.max(w/img.width,h/img.height);x.drawImage(img,(w-img.width*k)/2,(h-img.height*k)/2,img.width*k,img.height*k);x.restore()}return c}
+ return c}
 function drawD(H){
  const P=palAE(),accD=P?P.accD:'#1f6b4a',accDD=P?mix6(P.accD,'#000000',.15):'#1d5c40',accDL=P?mix6(P.accD,'#ffffff',.18):'#2e7d57',inkD=P?P.inkD:'#222';
  const ib=img?imgBg():null,bg=ib&&ib.a>200&&ib.l>.55?ib.css:'#e9e8e4';
  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ornAE(H,accD);ctx.strokeStyle='rgba(60,60,60,.7)';ctx.lineWidth=3;ctx.strokeRect(36,36,W-72,H-72);
  const pos=v('imgpos')||'bottom',side=img&&pos==='side',scene=img&&pos==='bottom',sceneH=scene?Math.round(H*.28):0;
- if(scene)ctx.drawImage(feather(W-80,sceneH,'bottom'),40,H-40-sceneH);
+ if(scene)ctx.drawImage(feather(W-80,sceneH,'bottom','rgba(233,232,228,.55)'),40,H-40-sceneH);
  const top=78,headH=H*(scene?.25:.31);let tx=W/2,tw=W-200;
- if(side){const bw=W*.42,bh=headH-top+30;ctx.drawImage(feather(Math.round(bw),Math.round(bh),'side'),56,top-10);tx=W*.72;tw=W*.48}
+ if(side){const bw=W*.42,bh=headH-top+30;ctx.drawImage(feather(Math.round(bw),Math.round(bh),'side','rgba(233,232,228,.5)'),56,top-10);tx=W*.72;tw=W*.48}
  if(scene){tx=W*.585;tw=W*.66;sign(W*.135,top+90,accD,P?rgba6(P.accD,.8):'rgba(31,107,74,.8)',accDD)}
  const avail=headH-top,hasI=!!v('intro');
  const t=fit(v('title'),900,'Cairo',tw,avail*(hasI?.64:.92),100,40,1.32);
