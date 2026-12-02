@@ -445,7 +445,8 @@ function drawK(H){
  sprig(L*.05,H-L*.02,.36,L*.16,c1,c2);
  ornAE(H,P?(P.light?P.accD:P.acc):'#5a7a4a');
  const cx=W*.44,mw=W*.66;let y=H*.18;
- if(v('title')){const t=wrap(v('title'),F(800,44,'Cairo'),mw);y=rich(t,F(800,44,'Cairo'),44,cx,y,1.5,c2,c2,'')+50}
+ if(v('title')){const t=wrap(v('title'),F(800,44,'Cairo'),mw);y=rich(t,F(800,44,'Cairo'),44,cx,y,1.5,c2,c2,'')+34}
+ if(v('intro')){const il=wrap(v('intro'),F(700,34,'Amiri'),mw);y=rich(il,F(700,34,'Amiri'),34,cx,y,1.7,mut,mut,'')+40}
  const bot=H-140-(v('src')?70:0);
  const m=fit(v('main'),400,'Amiri',mw,bot-y,72,30,1.9);const mh=m.lines.length*m.size*1.9;
  const end=rich(m.lines,F(400,m.size,'Amiri'),m.size,cx,y+Math.max(0,(bot-y-mh)/2),1.9,ink,c2,'');
