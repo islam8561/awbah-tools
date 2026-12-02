@@ -40,9 +40,9 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}footer a{co
 .btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:700 15px "Cairo";cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #c9a227;outline-offset:2px}
-.prev{display:grid;gap:12px;align-content:start;position:sticky;top:12px}
-@media(max-width:860px){.prev{position:static}}
-#out{width:100%;max-width:560px;height:auto;border-radius:12px;box-shadow:0 12px 40px rgba(60,20,30,.25);display:block;margin-inline:auto}
+.prev{display:grid;gap:12px;align-content:start;align-self:start;position:sticky;top:12px}
+@media(max-width:860px){.prev{position:sticky;top:0;z-index:4;background:var(--bg);padding:6px 0 8px;margin:0 -4px;box-shadow:0 6px 14px rgba(0,0,0,.18);gap:4px}#out{max-height:34vh!important;max-width:100%!important;width:auto!important;border-radius:8px}.peek{display:none!important}#msg{min-height:0;font-size:12px}h1{font-size:24px}header{padding-top:12px}.styles{grid-template-columns:repeat(3,minmax(0,1fr))}.row>label{flex:1 1 140px}}
+#out{width:auto;max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;height:auto;border-radius:12px;box-shadow:0 12px 40px rgba(60,20,30,.25);display:block;margin-inline:auto}
 #msg{min-height:1.4em;color:var(--mute);font-size:14px;text-align:center}
 @media(max-width:860px){.bar{position:fixed;bottom:0;inset-inline:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.12)}.bar .btn{flex:1}body{padding-bottom:84px}}
 .peek{display:none}@media(max-width:860px){.peek{display:inline-block}}
@@ -266,7 +266,8 @@ function feather(w,h,mode){const c=document.createElement('canvas');c.width=w;c.
  x.drawImage(img,(w-iw)/2,mode==='side'?(h-ih)/2:(h-ih)*.55,iw,ih);x.globalCompositeOperation='destination-out';
  const fade=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(rx,ry,rw,rh)};
  const fx=mode==='side'?.16:.1,ft=mode==='side'?.16:.42,fb=mode==='side'?.16:0;
- fade(0,0,w*fx,0,0,0,w*fx,h);fade(w,0,w*(1-fx),0,w*(1-fx),0,w*fx,h);fade(0,0,0,h*ft,0,0,w,h*ft);if(fb)fade(0,h,0,h*(1-fb),0,h*(1-fb),w,h*fb);return c}
+ fade(0,0,w*fx,0,0,0,w*fx,h);fade(w,0,w*(1-fx),0,w*(1-fx),0,w*fx,h);fade(0,0,0,h*ft,0,0,w,h*ft);if(fb)fade(0,h,0,h*(1-fb),0,h*(1-fb),w,h*fb);
+ if(imgBg().l<.5){x.globalCompositeOperation='source-over';x.clearRect(0,0,w,h);x.save();x.beginPath();x.roundRect(0,0,w,h,28);x.clip();const k=Math.max(w/img.width,h/img.height);x.drawImage(img,(w-img.width*k)/2,(h-img.height*k)/2,img.width*k,img.height*k);x.restore()}return c}
 function drawD(H){
  const ib=img?imgBg():null,bg=ib&&ib.a>200&&ib.l>.55?ib.css:'#e9e8e4';
  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(60,60,60,.7)';ctx.lineWidth=3;ctx.strokeRect(36,36,W-72,H-72);
