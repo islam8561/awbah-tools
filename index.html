@@ -33,6 +33,7 @@ small{color:var(--mute);font-weight:400;font-size:13px}
 .styles button[aria-pressed=true]{border-color:var(--ink);outline:3px solid var(--acc);outline-offset:2px}
 .sA{background:linear-gradient(#7a2140 55%,#f4ece0 55%)}.sB{background:linear-gradient(135deg,#e9b8ad,#b9c8b5,#8fa6ad);color:#2f4448!important}.sC{background:linear-gradient(#0d1d6b,#2a3fa8)}.sE{background:linear-gradient(135deg,#f5efe3 50%,#16302a 50%)}.sD{background:linear-gradient(#e9e8e4 45%,#2e7d57 45%);color:#1d5c40!important}
 .sL{background:linear-gradient(150deg,#070c1a 0%,#16213d 55%,#0a1120 100%)}
+.sP{background:linear-gradient(150deg,#ffffff 0%,#e9eef5 60%,#f7f9fc 100%);color:#16233a}
 .sF{background:repeating-linear-gradient(45deg,#2a1a20 0 10px,#3a2530 10px 20px)}.sG{background:linear-gradient(135deg,#175043,#0e2a24)}.sH{background:linear-gradient(135deg,#1b2650,#0b1026)}.sI{background:linear-gradient(135deg,#8e2d4c,#5a1730)}.sJ{background:linear-gradient(135deg,#1f5f68,#10323a)}.sK{background:linear-gradient(135deg,#f8f3e9 60%,#e8dfca 60%);color:#4a5a3a!important}
 .panel details{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.panel details>summary{font-size:15px}
 .chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--mute)}
@@ -74,6 +75,7 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <button class="sJ" data-s="J" aria-pressed="false"><span>غلاف عريض</span></button>
 <button class="sK" data-s="K" aria-pressed="false"><span>ورقة بسيطة</span></button>
         <button class="sL" data-s="L" aria-pressed="false"><span>مناجاة</span></button>
+        <button class="sP" data-s="P" aria-pressed="false"><span>بوست طويل</span></button>
 </div>
 </div>
 <div id="eBox" hidden style="display:grid;gap:10px">
@@ -216,7 +218,7 @@ A:'Realistic, softly lit still life of [dates in a carved wooden bowl], centered
 B:'Soft abstract watercolor background on textured paper, wide diagonal washes of dusty pink, sage green and muted slate blue, very calm, lots of empty space, subtle paper grain. No text, no letters, no logos, no watermark. Vertical 4:5.',
 C:'Textured gouache / oil painting, deep blue night scene: [a man leaning on an old window under a glowing lantern], warm light against cool blue shadows, the figure seen from behind or in shadow with no visible face, cinematic and quiet. Keep the lower half darker and simple for text. No text, no letters, no logos, no watermark. Vertical 4:5.',
 D:'Realistic still life of [a glass of water, dates in a small bowl and prayer beads], isolated on a plain light warm-grey background, soft natural shadow, clean and calm, high detail. No text, no letters, no logos, no watermark. Landscape 4:3.',
-F:'Soft abstract dark background with gentle texture and lots of empty space, [night sky / deep green paper], no objects in the center. No text, no letters, no logos, no watermark. Vertical 4:5.',G:'Quiet atmospheric background for a story card: [night desert under stars / lantern light on a wall], dark and calm, no people, no faces. No text, no letters, no logos, no watermark. Vertical 4:5.',H:'Soft dark background with a faint crescent and stars glow, very calm, empty centre for text. No text, no letters, no logos, no watermark. Vertical 4:5.',I:'Deep green or deep blue background with subtle Islamic geometric pattern, calm, empty centre. No text, no letters, no logos, no watermark. Vertical 4:5.',J:'Wide cinematic landscape background [desert dunes at dusk / starry sky over the sea], dark lower half for text, no people. No text, no letters, no logos, no watermark. Landscape 16:9.',E:'Soft abstract background for a quote card: [warm cream handmade paper with faint watercolor stains / deep green night sky with soft light], very calm, minimal, lots of empty space, subtle texture. No text, no letters, no logos, no watermark. Vertical 4:5.',L:'Soft night-sky texture background, deep midnight blue fading to near-black, faint scattered stars, very subtle film grain, a dim blue glow low on the horizon, lots of empty space in the middle. No text, no letters, no calligraphy, no logos, no watermark. Vertical 4:5.'};
+F:'Soft abstract dark background with gentle texture and lots of empty space, [night sky / deep green paper], no objects in the center. No text, no letters, no logos, no watermark. Vertical 4:5.',G:'Quiet atmospheric background for a story card: [night desert under stars / lantern light on a wall], dark and calm, no people, no faces. No text, no letters, no logos, no watermark. Vertical 4:5.',H:'Soft dark background with a faint crescent and stars glow, very calm, empty centre for text. No text, no letters, no logos, no watermark. Vertical 4:5.',I:'Deep green or deep blue background with subtle Islamic geometric pattern, calm, empty centre. No text, no letters, no logos, no watermark. Vertical 4:5.',J:'Wide cinematic landscape background [desert dunes at dusk / starry sky over the sea], dark lower half for text, no people. No text, no letters, no logos, no watermark. Landscape 16:9.',E:'Soft abstract background for a quote card: [warm cream handmade paper with faint watercolor stains / deep green night sky with soft light], very calm, minimal, lots of empty space, subtle texture. No text, no letters, no logos, no watermark. Vertical 4:5.',L:'Soft night-sky texture background, deep midnight blue fading to near-black, faint scattered stars, very subtle film grain, a dim blue glow low on the horizon, lots of empty space in the middle. No text, no letters, no calligraphy, no logos, no watermark. Vertical 4:5.',P:'هذا الستايل بوست فيسبوك: خلفية بيضاء وإطار منشور، مفيش صورة خلفية. النص بس هو اللي بيتغيّر.'};
 const strip=s=>s.replace(/[ً-ْٰـ«»"“”'،؛.,:!؟?()]/g,'');
 const fam=f=>f[0]==='!'?f.slice(1):f==='Cairo'?($('fontH').value||'Cairo'):f==='Amiri'?($('fontB').value||'Amiri'):f;
 const F=(w,s,f)=>`${w} ${s}px "${fam(f)}",serif`;
@@ -491,12 +493,12 @@ $('palBlocks').addEventListener('click',()=>{const P=pal();blocks.forEach((b,i)=
  const end=()=>{if(drag){saveBlocks();blocksUI();drag=null;render()}};out.addEventListener('pointerup',end);out.addEventListener('pointercancel',end)}
 // ---- شارة نوع المحتوى
 const TYPES={quran:['آية','#1f6b4a'],hadith:['حديث','#7a2140'],athar:['أثر','#7a5a1f'],hikaya:['حُكي · ليس بحديث','#6a4a7a'],dua:['دعاء','#2a4a7a'],fawaid:['فائدة','#555555']};
-function drawBadge(){const k=$('ctype').value,t=TYPES[k];if(!t||$('badgeOn').value!=='1')return;let label=t[0];if(k==='hadith'&&$('grade').value.trim())label+=' · '+$('grade').value.trim();
+function drawBadge(){if(style==='P')return;const k=$('ctype').value,t=TYPES[k];if(!t||$('badgeOn').value!=='1')return;let label=t[0];if(k==='hadith'&&$('grade').value.trim())label+=' · '+$('grade').value.trim();
  ctx.save();ctx.font=F(700,26,'Cairo');ctx.direction='rtl';const w=ctx.measureText(label).width+40,h=42,x=W-26-w,y=14;ctx.fillStyle=t[1];rr(x,y,w,h,21);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x+w/2,y+h/2+2);ctx.restore()}
 let slide=null;
-function drawCounter(){if(!slide||style==='L')return;ctx.save();const label=slide.i+' / '+slide.n;ctx.font=F(700,26,'Cairo');ctx.direction='ltr';const w=ctx.measureText(label).width+36,h=42,x=26,y=14;ctx.fillStyle='rgba(0,0,0,.55)';rr(x,y,w,h,21);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x+w/2,y+h/2+2);ctx.restore()}
+function drawCounter(){if(!slide||style==='L'||style==='P')return;ctx.save();const label=slide.i+' / '+slide.n;ctx.font=F(700,26,'Cairo');ctx.direction='ltr';const w=ctx.measureText(label).width+36,h=42,x=26,y=14;ctx.fillStyle='rgba(0,0,0,.55)';rr(x,y,w,h,21);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x+w/2,y+h/2+2);ctx.restore()}
 // ---- الرسم الكامل (يُستعمل للمعاينة والشرائح)
-const DRAW={A:drawA,B:drawB,C:drawC,D:drawD,E:drawE,F:drawFree,G:drawG,H:drawH,I:drawI,J:drawJ,K:drawK,L:drawL};
+const DRAW={A:drawA,B:drawB,C:drawC,D:drawD,E:drawE,F:drawFree,G:drawG,H:drawH,I:drawI,J:drawJ,K:drawK,L:drawL,P:drawP};
 let sizeNote='';
 function fontGuard(){const need=new Set([$('fontH').value,$('fontB').value]);if(style==='I')need.add('Amiri Quran');if(style==='F')blocks.forEach(b=>need.add(b.f));
  const miss=[...need].filter(n=>n&&!document.fonts.check(`700 40px "${n}"`));if(miss.length&&!fontGuard.busy){fontGuard.busy=1;Promise.all(miss.map(loadFont)).finally(()=>{fontGuard.busy=0;render()})}}
@@ -597,6 +599,48 @@ function drawL(H){
   for(let i=0;i<n;i++){ctx.beginPath();ctx.arc(x,dy,r,0,7);ctx.fillStyle=acc;
    ctx.globalAlpha=i===slide.i-1?.95:.22;ctx.fill();x+=gp}ctx.globalAlpha=1}
  sign(cx,H*.925,acc,P.mute,mono);
+}
+
+function drawP(H){
+ // بوست طويل: إطار منشور فيسبوك، الطول يزيد تلقائيًا حسب النص
+ const W2=1080,padO=38,padI=26,fs=34,lh=1.8,lineH=fs*lh;
+ const bodyTxt=($('main').value||'').replace(/\s+$/,'');
+ const handle=$('handle').value.trim()||'@awbah_notes';
+ const cardW=W2-padO*2,innerW=cardW-padI*2;
+ const headH=26+96+22;
+ const paras=bodyTxt.split(/\n\s*\n/).map(p=>p.replace(/\s+$/,'')).filter(p=>p.trim());
+ const blocks=paras.map(p=>wrap(p,F(400,fs,'Amiri'),innerW));
+ let textH=0;blocks.forEach((b,i)=>{textH+=b.length*lineH;if(i<blocks.length-1)textH+=lineH});
+ const cardH=Math.round(headH+textH+34);
+ const total=Math.ceil(padO+cardH+34);
+ W=W2;if(cv.width!==W2)cv.width=W2;
+ if(cv.height!==total)cv.height=total;
+ ctx.clearRect(0,0,W2,total);
+ ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W2,total);
+ const x0=padO,y0=padO;
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.10)';ctx.shadowBlur=26;ctx.shadowOffsetY=10;
+ ctx.fillStyle='#ffffff';rr(x0,y0,cardW,cardH,20);ctx.fill();ctx.restore();
+ ctx.strokeStyle='#e6e8eb';ctx.lineWidth=2;rr(x0,y0,cardW,cardH,20);ctx.stroke();
+ const av=96,ax=x0+cardW-padI-av,ay=y0+26;
+ ctx.save();ctx.beginPath();ctx.arc(ax+av/2,ay+av/2,av/2,0,7);ctx.clip();
+ const gg=ctx.createRadialGradient(ax+av/2,ay+av*1.1,4,ax+av/2,ay+av/2,av);
+ gg.addColorStop(0,'#16263f');gg.addColorStop(.6,'#0a1120');gg.addColorStop(1,'#070b16');
+ ctx.fillStyle=gg;ctx.fillRect(ax,ay,av,av);
+ if(logo.complete&&logo.naturalWidth){const lw=78,lhh=lw*logo.naturalHeight/logo.naturalWidth;
+  ctx.drawImage(logo,ax+(av-lw)/2,ay+(av-lhh)/2,lw,lhh)}
+ ctx.restore();
+ const tx=ax-22;
+ ctx.textAlign='right';ctx.direction='rtl';ctx.textBaseline='alphabetic';
+ ctx.font=F(700,33,'Cairo');ctx.fillStyle='#050505';ctx.fillText('أوبة',tx,ay+42);
+ ctx.save();ctx.direction='ltr';ctx.textAlign='right';ctx.font=F(400,23,'Cairo');ctx.fillStyle='#8a8d91';ctx.fillText(handle,tx,ay+42+32);ctx.restore();
+ ctx.fillStyle='#8a8d91';const mx=x0+padI+12,my=ay+av/2;
+ for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(mx+i*16,my,4.5,0,7);ctx.fill()}
+ let y=y0+headH+fs*.86;
+ ctx.font=F(400,fs,'Amiri');ctx.fillStyle='#050505';ctx.textAlign='right';ctx.direction='rtl';
+ const rx=x0+cardW-padI;
+ blocks.forEach((lines,bi)=>{lines.forEach(l=>{ctx.fillText(l,rx,y);y+=lineH});
+  if(bi<blocks.length-1)y+=lineH});
+ sizeNote='الطول بيزيد تلقائيًا حسب طول النص — مفيش تصغير للخط.';
 }
 // ---- شرائح متعددة + ZIP
 function splitSlides(text,lim){const parts=text.split(/\n\s*\n|\n?-{3,}\n?/).map(s=>s.trim()).filter(Boolean),out=[];
