@@ -32,6 +32,7 @@ small{color:var(--mute);font-weight:400;font-size:13px}
 .styles button span{background:rgba(255,255,255,.92);color:#2b1a20;border-radius:8px;padding:2px 8px;display:inline-block}.styles button{min-height:72px;border-radius:12px;border:2px solid var(--line);font:700 14px "Cairo";cursor:pointer;color:#fff;padding:6px}
 .styles button[aria-pressed=true]{border-color:var(--ink);outline:3px solid var(--acc);outline-offset:2px}
 .sA{background:linear-gradient(#7a2140 55%,#f4ece0 55%)}.sB{background:linear-gradient(135deg,#e9b8ad,#b9c8b5,#8fa6ad);color:#2f4448!important}.sC{background:linear-gradient(#0d1d6b,#2a3fa8)}.sE{background:linear-gradient(135deg,#f5efe3 50%,#16302a 50%)}.sD{background:linear-gradient(#e9e8e4 45%,#2e7d57 45%);color:#1d5c40!important}
+.sL{background:linear-gradient(150deg,#070c1a 0%,#16213d 55%,#0a1120 100%)}
 .sF{background:repeating-linear-gradient(45deg,#2a1a20 0 10px,#3a2530 10px 20px)}.sG{background:linear-gradient(135deg,#175043,#0e2a24)}.sH{background:linear-gradient(135deg,#1b2650,#0b1026)}.sI{background:linear-gradient(135deg,#8e2d4c,#5a1730)}.sJ{background:linear-gradient(135deg,#1f5f68,#10323a)}.sK{background:linear-gradient(135deg,#f8f3e9 60%,#e8dfca 60%);color:#4a5a3a!important}
 .panel details{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.panel details>summary{font-size:15px}
 .chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--mute)}
@@ -72,6 +73,7 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <button class="sI" data-s="I" aria-pressed="false"><span>آية</span></button>
 <button class="sJ" data-s="J" aria-pressed="false"><span>غلاف عريض</span></button>
 <button class="sK" data-s="K" aria-pressed="false"><span>ورقة بسيطة</span></button>
+        <button class="sL" data-s="L" aria-pressed="false"><span>مناجاة</span></button>
 </div>
 </div>
 <div id="eBox" hidden style="display:grid;gap:10px">
@@ -214,7 +216,7 @@ A:'Realistic, softly lit still life of [dates in a carved wooden bowl], centered
 B:'Soft abstract watercolor background on textured paper, wide diagonal washes of dusty pink, sage green and muted slate blue, very calm, lots of empty space, subtle paper grain. No text, no letters, no logos, no watermark. Vertical 4:5.',
 C:'Textured gouache / oil painting, deep blue night scene: [a man leaning on an old window under a glowing lantern], warm light against cool blue shadows, the figure seen from behind or in shadow with no visible face, cinematic and quiet. Keep the lower half darker and simple for text. No text, no letters, no logos, no watermark. Vertical 4:5.',
 D:'Realistic still life of [a glass of water, dates in a small bowl and prayer beads], isolated on a plain light warm-grey background, soft natural shadow, clean and calm, high detail. No text, no letters, no logos, no watermark. Landscape 4:3.',
-F:'Soft abstract dark background with gentle texture and lots of empty space, [night sky / deep green paper], no objects in the center. No text, no letters, no logos, no watermark. Vertical 4:5.',G:'Quiet atmospheric background for a story card: [night desert under stars / lantern light on a wall], dark and calm, no people, no faces. No text, no letters, no logos, no watermark. Vertical 4:5.',H:'Soft dark background with a faint crescent and stars glow, very calm, empty centre for text. No text, no letters, no logos, no watermark. Vertical 4:5.',I:'Deep green or deep blue background with subtle Islamic geometric pattern, calm, empty centre. No text, no letters, no logos, no watermark. Vertical 4:5.',J:'Wide cinematic landscape background [desert dunes at dusk / starry sky over the sea], dark lower half for text, no people. No text, no letters, no logos, no watermark. Landscape 16:9.',E:'Soft abstract background for a quote card: [warm cream handmade paper with faint watercolor stains / deep green night sky with soft light], very calm, minimal, lots of empty space, subtle texture. No text, no letters, no logos, no watermark. Vertical 4:5.'};
+F:'Soft abstract dark background with gentle texture and lots of empty space, [night sky / deep green paper], no objects in the center. No text, no letters, no logos, no watermark. Vertical 4:5.',G:'Quiet atmospheric background for a story card: [night desert under stars / lantern light on a wall], dark and calm, no people, no faces. No text, no letters, no logos, no watermark. Vertical 4:5.',H:'Soft dark background with a faint crescent and stars glow, very calm, empty centre for text. No text, no letters, no logos, no watermark. Vertical 4:5.',I:'Deep green or deep blue background with subtle Islamic geometric pattern, calm, empty centre. No text, no letters, no logos, no watermark. Vertical 4:5.',J:'Wide cinematic landscape background [desert dunes at dusk / starry sky over the sea], dark lower half for text, no people. No text, no letters, no logos, no watermark. Landscape 16:9.',E:'Soft abstract background for a quote card: [warm cream handmade paper with faint watercolor stains / deep green night sky with soft light], very calm, minimal, lots of empty space, subtle texture. No text, no letters, no logos, no watermark. Vertical 4:5.',L:'Soft night-sky texture background, deep midnight blue fading to near-black, faint scattered stars, very subtle film grain, a dim blue glow low on the horizon, lots of empty space in the middle. No text, no letters, no calligraphy, no logos, no watermark. Vertical 4:5.'};
 const strip=s=>s.replace(/[ً-ْٰـ«»"“”'،؛.,:!؟?()]/g,'');
 const fam=f=>f[0]==='!'?f.slice(1):f==='Cairo'?($('fontH').value||'Cairo'):f==='Amiri'?($('fontB').value||'Amiri'):f;
 const F=(w,s,f)=>`${w} ${s}px "${fam(f)}",serif`;
@@ -492,9 +494,9 @@ const TYPES={quran:['آية','#1f6b4a'],hadith:['حديث','#7a2140'],athar:['أ
 function drawBadge(){const k=$('ctype').value,t=TYPES[k];if(!t||$('badgeOn').value!=='1')return;let label=t[0];if(k==='hadith'&&$('grade').value.trim())label+=' · '+$('grade').value.trim();
  ctx.save();ctx.font=F(700,26,'Cairo');ctx.direction='rtl';const w=ctx.measureText(label).width+40,h=42,x=W-26-w,y=14;ctx.fillStyle=t[1];rr(x,y,w,h,21);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x+w/2,y+h/2+2);ctx.restore()}
 let slide=null;
-function drawCounter(){if(!slide)return;ctx.save();const label=slide.i+' / '+slide.n;ctx.font=F(700,26,'Cairo');ctx.direction='ltr';const w=ctx.measureText(label).width+36,h=42,x=26,y=14;ctx.fillStyle='rgba(0,0,0,.55)';rr(x,y,w,h,21);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x+w/2,y+h/2+2);ctx.restore()}
+function drawCounter(){if(!slide||style==='L')return;ctx.save();const label=slide.i+' / '+slide.n;ctx.font=F(700,26,'Cairo');ctx.direction='ltr';const w=ctx.measureText(label).width+36,h=42,x=26,y=14;ctx.fillStyle='rgba(0,0,0,.55)';rr(x,y,w,h,21);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x+w/2,y+h/2+2);ctx.restore()}
 // ---- الرسم الكامل (يُستعمل للمعاينة والشرائح)
-const DRAW={A:drawA,B:drawB,C:drawC,D:drawD,E:drawE,F:drawFree,G:drawG,H:drawH,I:drawI,J:drawJ,K:drawK};
+const DRAW={A:drawA,B:drawB,C:drawC,D:drawD,E:drawE,F:drawFree,G:drawG,H:drawH,I:drawI,J:drawJ,K:drawK,L:drawL};
 let sizeNote='';
 function fontGuard(){const need=new Set([$('fontH').value,$('fontB').value]);if(style==='I')need.add('Amiri Quran');if(style==='F')blocks.forEach(b=>need.add(b.f));
  const miss=[...need].filter(n=>n&&!document.fonts.check(`700 40px "${n}"`));if(miss.length&&!fontGuard.busy){fontGuard.busy=1;Promise.all(miss.map(loadFont)).finally(()=>{fontGuard.busy=0;render()})}}
@@ -523,6 +525,79 @@ $('pxgo').addEventListener('click',async()=>{const key=$('pxkey').value.trim(),q
   j.photos.forEach(p=>{const im=document.createElement('img');im.src=p.src.medium;im.alt=p.alt||'';im.style.cssText='width:84px;height:110px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent';im.title=p.photographer;
    im.onclick=()=>{const full=new Image();full.crossOrigin='anonymous';full.onload=()=>{img=full;render();$('pxmsg').textContent='الصورة: '+p.photographer+' على Pexels (الترخيص يسمح بالاستخدام دون نسب، والنسب تقدير اختياري)'};full.onerror=()=>$('pxmsg').textContent='تعذر تحميل الصورة';full.src=p.src.large};box.appendChild(im)})}
  catch(e){$('pxmsg').textContent='تعذر البحث: '+e.message+' (تأكد من المفتاح)'}});
+
+// ---- مناجاة: نص طويل على ليلٍ وذهب (حروف كبيرة، هامش واسع، نص المستخدم فقط)
+function drawL(H){
+ const P=pal(),acc=P.acc,ink=P.ink,mono=P.light?'#5b4636':null;
+ bgPaint(P,H);
+ if(!img&&$('palette').value==='auto'){ctx.fillStyle='rgba(4,6,14,.52)';ctx.fillRect(0,0,W,H)}
+ const M=Math.round(W*.128),cx=W/2,R=W-M,mw=R-M;
+ const top=H*.172,bot=H*.79,oy=H*.113,ry=H*.815,dy=H*.848;
+ // زخرفة أعلى: خطان رفيعان وماسة
+ const rw=W*.122,g1=W*.062;
+ const seg=(y)=>{const half=rw+g1,g=ctx.createLinearGradient(cx-half,0,cx+half,0);
+  g.addColorStop(0,rgba6(acc,0));g.addColorStop(.5,rgba6(acc,.95));g.addColorStop(1,rgba6(acc,0));
+  ctx.strokeStyle=g;ctx.lineWidth=Math.max(1,W*.0013);ctx.beginPath();ctx.moveTo(cx-rw-g1,y);ctx.lineTo(cx-g1,y);ctx.moveTo(cx+g1,y);ctx.lineTo(cx+rw+g1,y);ctx.stroke()};
+ const dia=(x,y,r,a)=>{ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.fillStyle=acc;ctx.fillRect(-r/2,-r/2,r,r);ctx.restore()};
+ ctx.save();ctx.globalAlpha=.9;seg(oy);dia(cx,oy,W*.0065,.9);dia(cx-rw-g1-W*.013,oy,W*.0036,.45);dia(cx+rw+g1+W*.013,oy,W*.0036,.45);
+ ctx.restore();
+ const ttl=v('title'),body=v('main');
+ ctx.textAlign='center';ctx.direction='rtl';ctx.textBaseline='alphabetic';
+ if(!body.trim()){                                  // غلاف: العنوان وحده
+  const ts=Math.round(H*.176);
+  ctx.font=F(600,Math.round(H*.0185),'Cairo');ctx.fillStyle=acc;ctx.globalAlpha=.75;
+  ctx.fillText('أَوْبَة',cx,H*.40);ctx.globalAlpha=1;
+  ctx.font=F(700,ts,'Amiri');
+  const gt=ctx.createLinearGradient(0,H*.42,0,H*.62);
+  gt.addColorStop(0,'#f8e9c0');gt.addColorStop(.46,'#dcbb72');gt.addColorStop(1,'#b3873a');
+  ctx.fillStyle=gt;ctx.fillText(ttl||'مناجاة',cx,H*.565);
+  const y0=H*.655;ctx.strokeStyle=rgba6(acc,.8);ctx.lineWidth=Math.max(1,W*.0013);
+  const g3=ctx.createLinearGradient(cx-rw/2,0,cx+rw/2,0);
+  g3.addColorStop(0,rgba6(acc,0));g3.addColorStop(.5,rgba6(acc,.85));g3.addColorStop(1,rgba6(acc,0));
+  ctx.strokeStyle=g3;ctx.beginPath();ctx.moveTo(cx-rw/2,y0);ctx.lineTo(cx+rw/2,y0);ctx.stroke();
+  sign(cx,H*.925,acc,P.mute,mono);return;
+ }
+ let ty=top;
+ if(ttl){                                            // عنوان صغير فوق النص
+  const ts=Math.round(H*.04);ctx.font=F(700,ts,'Amiri');ctx.fillStyle=acc;
+  ctx.fillText(ttl,cx,ty+ts);ty+=ts*1.45;
+  const g3=ctx.createLinearGradient(cx-rw*.55,0,cx+rw*.55,0);
+  g3.addColorStop(0,rgba6(acc,0));g3.addColorStop(.5,rgba6(acc,.7));g3.addColorStop(1,rgba6(acc,0));
+  ctx.strokeStyle=g3;ctx.lineWidth=Math.max(1,W*.0013);ctx.beginPath();ctx.moveTo(cx-rw*.55,ty);ctx.lineTo(cx+rw*.55,ty);ctx.stroke();
+  ty+=H*.026;
+ }
+ ctx.save();const gb=ctx.createLinearGradient(cx-rw/2,0,cx+rw/2,0);
+ gb.addColorStop(0,rgba6(acc,0));gb.addColorStop(.5,rgba6(acc,.85));gb.addColorStop(1,rgba6(acc,0));
+ ctx.strokeStyle=gb;ctx.lineWidth=Math.max(1,W*.0013);ctx.beginPath();ctx.moveTo(cx-rw/2,ry);ctx.lineTo(cx+rw/2,ry);ctx.stroke();ctx.restore();
+ const paras=body.split('\n').map(x=>x.trim()).filter(Boolean);
+ const lh=1.62,avail=bot-ty;
+ let size=Math.round(H*.043);
+ const layout=()=>{const b=paras.map(p=>wrap(p,F(400,size,'Amiri'),mw)),gap=size*.5;
+  let t=0;b.forEach(x=>t+=x.length*size*lh+gap);return{b,t:t-gap,gap}};
+ let L=layout();
+ const floor=Math.round(H*.021);
+ while(L.t>avail&&size>floor){size-=1;L=layout()}
+ if(L.t>avail)sizeNote='النص طويل على بطاقة واحدة — استعمل «شرائح متعددة» تحت ليقسّمه على كروت.';
+ let y=ty+Math.max(0,(avail-L.t)/2);
+ ctx.save();ctx.beginPath();ctx.rect(0,ty,W,bot-ty);ctx.clip();
+ const font=F(400,size,'Amiri');
+ L.b.forEach((lines,bi)=>{
+  lines.forEach((line,li)=>{
+   const by=y+li*size*lh+size*.95;
+   ctx.font=font;ctx.textAlign='right';ctx.direction='rtl';ctx.textBaseline='alphabetic';
+   const sp=ctx.measureText(' ').width;let x=R;
+   line.split(' ').forEach((w,j)=>{
+    ctx.fillStyle=(bi===0&&li===0&&j===0)?acc:ink;
+    ctx.fillText(w,x,by);x-=ctx.measureText(w).width+sp});
+  });
+  y+=lines.length*size*lh+L.gap;
+ });
+ ctx.restore();
+ if(slide){const n=slide.n,r=W*.0028,gp=W*.0095;let x=cx-(n-1)*gp/2;
+  for(let i=0;i<n;i++){ctx.beginPath();ctx.arc(x,dy,r,0,7);ctx.fillStyle=acc;
+   ctx.globalAlpha=i===slide.i-1?.95:.22;ctx.fill();x+=gp}ctx.globalAlpha=1}
+ sign(cx,H*.925,acc,P.mute,mono);
+}
 // ---- شرائح متعددة + ZIP
 function splitSlides(text,lim){const parts=text.split(/\n\s*\n|\n?-{3,}\n?/).map(s=>s.trim()).filter(Boolean),out=[];
  parts.forEach(p=>{if(p.length<=lim){out.push(p);return}const sents=p.split(/(?<=[.؟!…۔،؛])\s+/);let cur='';sents.forEach(s=>{if(cur&&(cur+' '+s).length>lim){out.push(cur);cur=s}else cur=cur?cur+' '+s:s});if(cur)out.push(cur)});return out}
@@ -535,7 +610,7 @@ function makeZip(files){const enc=new TextEncoder(),chunks=[],cd=[];let off=0;
  return new Blob([...chunks,...cd,e.buffer],{type:'application/zip'})}
 let slideBlobs=[];
 const blobOf=()=>new Promise(r=>cv.toBlob(r,'image/png'));
-async function buildSlides(){const lim=+$('slLim').value||240,parts=splitSlides($('main').value,lim);if(!parts.length){$('slMsg').textContent='النص الرئيسي فاضي';return}
+async function buildSlides(){const lim=+$('slLim').value||240,parts=splitSlides($('main').value,lim);if(style==='L'&&$('title').value.trim()&&parts.length)parts.unshift('');if(!parts.length){$('slMsg').textContent='النص الرئيسي فاضي';return}
  const box=$('slides');box.innerHTML='';slideBlobs=[];const sv={main:ov.main,intro:ov.intro,src:ov.src};
  for(let i=0;i<parts.length;i++){ov.main=parts[i];ov.intro=i===0?$('intro').value:'';ov.src=i===parts.length-1?$('src').value:'';slide={i:i+1,n:parts.length};drawNow();const b=await blobOf();slideBlobs.push(b);const im=document.createElement('img');im.src=URL.createObjectURL(b);im.style.cssText='width:110px;border-radius:8px';box.appendChild(im)}
  delete ov.main;delete ov.intro;delete ov.src;slide=null;render();$('slMsg').textContent=parts.length+' شرائح جاهزة. راجعها ثم حمّل الـ ZIP.';$('slZip').disabled=false}
