@@ -233,18 +233,20 @@
     if (data.reminder) extra.push([data.reminder, "400 32px Amiri", 32, "#cdd8d2", 44, 1.4, false]);
     var extraH = 0;
     for (var k = 0; k < extra.length; k++) extraH += extra[k][4] + wrap(c, extra[k][0], extra[k][1], txtW - 30).length * extra[k][2] * extra[k][5];
-    var mainTxt = data.type === "آية" ? "﴿ " + data.main + " ﴾" : data.type === "حديث" ? "« " + data.main + " »" : data.main;
+    var mainTxt = data.type === "آية" ? "﴿ " + data.main + " ﴾" : data.type === "حديث" ? (/[«»"]/.test(data.main) ? data.main : "« " + data.main + " »") : data.main;
     var big = data.type === "آية" ? 64 : data.type === "حديث" ? 60 : 56;
     var fm = fitLines(c, mainTxt, txtW, bodyMax - extraH, big, 30, 1.5);
     rows.push({ lines: fm.lines, size: fm.size, color: "#fbf7ea", gap: 0, lh: 1.5, bold: true });
     for (k = 0; k < extra.length; k++) row.apply(null, extra[k]);
     var total = 0;
     for (k = 0; k < rows.length; k++) total += rows[k].gap + rows[k].lines.length * rows[k].size * rows[k].lh;
-    var y = cy + Math.max(0, (bodyMax - total) / 2);
+    // لو النص طويل جدًا (حديث بكذا رواية + مصدر طويل) نصغّر الكل بنفس النسبة عشان ما يخرجش من اللوحة
+    var f = total > bodyMax ? bodyMax / total : 1;
+    var y = cy + Math.max(0, (bodyMax - total * f) / 2);
     for (k = 0; k < rows.length; k++) {
-      var R = rows[k]; y += R.gap;
-      block(c, R.lines, R.size, y + R.size * 0.95, R.color, R.lh, R.bold);
-      y += R.lines.length * R.size * R.lh;
+      var R = rows[k], sz = R.size * f; y += R.gap * f;
+      block(c, R.lines, sz, y + sz * 0.95, R.color, R.lh, R.bold);
+      y += R.lines.length * sz * R.lh;
     }
 
     // براند تحت اللوحة

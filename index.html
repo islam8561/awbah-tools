@@ -111,6 +111,13 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <label>النص <textarea id="main"></textarea></label>
 
 <label>المصدر <input type="text" id="src"></label>
+<details id="secBox">
+<summary>أحاديث بالأقسام <span class="chip" style="margin-inline-start:6px">٣٥٧٤ حديثًا</span></summary>
+<div style="display:grid;gap:10px;margin-top:10px">
+<small>من «الموسوعة الحديثية» (hadeethenc.com)، صحيح وحسن، ومع كل حديث مصدره ودرجته كما وردت في الموسوعة. اختر القسم ثم الحديث، فيُملأ في «بطاقة أوبة» ومعه برومبت الصورة.</small>
+<div class="row"><select id="secSel" style="flex:1"><option value="">— اختر القسم —</option></select><input type="text" id="secQ" placeholder="ابحث في القسم" style="flex:1"></div>
+<div id="secList" style="display:grid;gap:8px"></div>
+</div></details>
 <details id="libBox">
 <summary>مكتبة الحديث الجاهزة: الصيام <span class="chip" style="margin-inline-start:6px">مسودة</span></summary>
 <div style="display:grid;gap:10px;margin-top:10px">
@@ -881,9 +888,54 @@ const AWB=(()=>{
   const btn=document.querySelector('#styles [data-s="'+(r.style||'Z')+'"]');if(btn)btn.click();
   return r;
  }
- return {build,fillToday,firstOcc,toHijri,_v:verseFlat};
+ return {build,fillToday,firstOcc,toHijri,dayPrompt,_v:verseFlat};
 })();
 window.AWB=AWB;
+
+// ---- أحاديث بالأقسام (hadith/index.json + hadith/<n>.json) — نفس بيانات بوت الأقسام
+const SEC=(()=>{
+ const C={};let IDX=null,cur=null;
+ const get=u=>C[u]||(C[u]=fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()}));
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const arN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+ const clean=t=>t.replace(/\s*—\s*أحاديث أخرى$/,'');
+ async function index(){
+  if(IDX)return IDX;IDX=await get('hadith/index.json');
+  $('secSel').innerHTML='<option value="">— اختر القسم —</option>'+IDX.sections.map(x=>`<option value="${x.n}">${esc(x.t)} (${arN(x.c)})</option>`).join('');
+  return IDX;
+ }
+ function list(){
+  if(!cur){$('secList').innerHTML='';return}
+  const q=normA($('secQ').value.trim());
+  const L=cur.items.map((h,i)=>({h,i})).filter(({h})=>!q||normA(h.t).includes(q));
+  $('secList').innerHTML=L.length?L.map(({h,i})=>`
+  <div style="border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px">
+   <div style="font-size:15px;line-height:2;max-height:9em;overflow:auto">${esc(h.t)}</div>
+   <div class="row" style="flex-wrap:wrap;font-size:13px"><span class="chip">${esc(h.a)}</span>${h.g?`<span class="chip">${esc(h.g)}</span>`:''}</div>
+   <div class="row"><button class="btn" type="button" data-sec="${i}">استخدم في بطاقة أوبة</button></div>
+  </div>`).join(''):'<small>لا يوجد ما يطابق البحث.</small>';
+ }
+ async function open(n){await index();$('secSel').value=String(n);cur=await get('hadith/'+n+'.json');list();return cur}
+ async function use(n,i){
+  const S=(cur&&cur.n===+n)?cur:await open(n),h=S.items[i];if(!h)return;
+  const topic=clean(S.title);
+  window.__AWBCARD={theme:S.theme,occKey:'sec',topic,type:'حديث',reminder:''};
+  try{prompts.Z=await AWB.dayPrompt(S.theme,(+n)*1000+(+i));}catch(e){}
+  $('zTheme').value='auto';
+  fillPreset({title:topic,intro:'',main:h.t,src:h.a,ctype:'hadith',grade:h.g,hl:''});
+  const b=document.querySelector('#styles [data-s="Z"]');if(b)b.click();
+  $('msg').textContent='اتملّت البطاقة بالحديث — راجعه قبل التحميل';
+ }
+ $('secBox').addEventListener('toggle',()=>{if($('secBox').open)index().catch(e=>{$('secList').innerHTML='<small>تعذّر تحميل الأقسام</small>'})});
+ $('secSel').addEventListener('change',()=>{const n=$('secSel').value;$('secQ').value='';if(!n){cur=null;list();return}open(n).catch(()=>{$('secList').innerHTML='<small>تعذّر تحميل القسم</small>'})});
+ $('secQ').addEventListener('input',list);
+ $('secList').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(b&&cur)use(cur.n,+b.dataset.sec)});
+ // ?h=62.5 من بوت الأقسام
+ try{const m=/^(\d+)\.(\d+)$/.exec(new URLSearchParams(location.search).get('h')||'');
+  if(m)setTimeout(()=>{$('secBox').open=true;use(+m[1],+m[2])},300);}catch(e){}
+ return {open,use};
+})();
+window.SEC=SEC;
 
 (function(){
  const b=$('todayBtn');if(!b)return;
