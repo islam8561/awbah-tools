@@ -196,6 +196,11 @@
 
   function draw(c, data, assets) {
     assets = assets || {};
+    // أي رقم إنجليزي في نص الكارت يتحوّل لعربي (٠١٢٣…) — زي قاعدة تطبيق أوبة
+    var AR = "٠١٢٣٤٥٦٧٨٩", d2 = {};
+    for (var key in data) d2[key] = (typeof data[key] === "string" && key !== "handle")
+      ? data[key].replace(/[0-9]/g, function (x) { return AR[+x]; }) : data[key];
+    data = d2;
     var th = THEMES[themeFor(data)];
     c.clearRect(0, 0, W, Hh);
     var photo = assets.photo;

@@ -1,36 +1,41 @@
 {
-  "_شرح": "ده ملف برومبت صور أوبة. عدّله من GitHub بالقلم ✎ واحفظ. style = شكل كل الصور (الألوان والإحساس). themes = مشهد كل موضوع، وكل موضوع فيه كذا مشهد بيتبدّلوا يوم ورا يوم. اكتب بالإنجليزي. قول صراحة في كل مشهد: «no people» أو «one man seen from behind»، وكل حاجة مرة واحدة (one rug, one lantern). متكتبش أي نص جوّه الصورة — التطبيق بيكتب الآية والحديث بنفسه.",
+  "_شرح": "ده ملف برومبت صور أوبة. عدّله من GitHub بالقلم ✎ واحفظ. style = شكل كل الصور (الألوان والإحساس). themes = مشهد كل موضوع، وكل موضوع فيه كذا مشهد بيتبدّلوا. اكتب بالإنجليزي. الأشخاص مسموحين بس من ورا أو ظلّ أو من بعيد (من غير وجه)، واكتب عددهم صراحة (one man / no people)، وكل حاجة مرة واحدة. حط الحاجات والناس على اليمين أو الشمال: النص في النص، واللوجو تحت في النص. reflect = مشهد التأمّل والحزن (الصبر، الموت، التوبة، الآخرة). متكتبش أي نص جوّه الصورة.",
   "style": "cinematic soft painterly illustration, warm golden light, calm and peaceful Islamic atmosphere, deep green and gold color palette, gentle depth of field, high detail",
   "themes": {
     "fast": [
-      "a calm prayer room at golden hour with arched windows, a single empty prayer rug on the floor near the bottom, one brass lantern and one small bowl of dates beside it, no people",
-      "a quiet rooftop at dusk with a thin crescent moon in the sky, one lantern and one plate of dates on a low table in the lower part of the image, no people",
-      "a wooden table by an arched window at sunset with one glass of water, one bowl of dates and one glowing lantern in the lower corner, a mosque silhouette far away outside, no people"
+      "a calm prayer room at golden hour with arched windows, one empty prayer rug on the floor at the left side, one brass lantern and one small bowl of dates at the right side, no people",
+      "one man seen from behind sitting at the far left edge of a quiet rooftop at dusk, looking up at a thin crescent moon, one lantern beside him",
+      "one glass of water, one bowl of dates and one glowing lantern on the right end of a wooden table by an arched window at sunset, a mosque silhouette far away outside, no people"
     ],
     "mosque": [
       "the inside of a grand mosque with soft light rays coming through high windows, green carpet with geometric patterns, no people",
-      "one man seen from behind sitting alone far away in a large mosque, reading a Quran on a wooden stand, soft green light, lots of empty space",
-      "a peaceful mosque courtyard at sunrise with arches and one fountain, warm light, no people"
+      "one man seen from behind sitting alone at the right side of a large mosque, reading a Quran on a wooden stand, soft green light, lots of empty space",
+      "a peaceful mosque courtyard at sunrise with arches, a few worshippers seen from behind walking far away at the left side toward the prayer hall"
     ],
     "eid": [
       "festive golden lanterns hanging along the top of a mosque courtyard at night, warm joyful light, no people",
-      "a beautiful mosque at sunrise decorated with string lights, small families seen far away walking to prayer, no faces",
-      "one table with traditional sweets and dates in the lower part of the image under glowing lanterns, celebratory warm mood, no people"
+      "a beautiful mosque at sunrise decorated with string lights, small families seen from behind far away walking to prayer at the sides",
+      "one table with traditional sweets and dates at the right side under glowing lanterns, celebratory warm mood, no people"
     ],
     "dhikr": [
-      "one string of prayer beads resting on an open book next to a window with green plants and soft morning light, no people",
-      "a calm garden at dawn with dew on green leaves and one small fountain, peaceful, no people",
-      "one person seen from behind sitting on a single prayer rug far from the camera by a large window, morning light, plants around"
+      "one string of prayer beads resting on an open book at the right side next to a window with green plants and soft morning light, no people",
+      "a calm garden at dawn with dew on green leaves and one small fountain at the left side, peaceful, no people",
+      "one person seen from behind sitting on a single prayer rug at the left side by a large window, morning light, plants around"
     ],
     "verse": [
-      "one open Quran on a wooden stand in the lower part of the image with soft light rays falling on it, dark green background, no people",
-      "a small group seen from directly above sitting in a circle on one green octagonal carpet around an open Quran, no faces visible",
+      "one open Quran on a wooden stand at the right side with soft light rays falling on it, dark green background, no people",
+      "one person in silhouette reading under a single warm lamp at the left side of a dark quiet room, deep green shadows",
       "the night sky full of stars over a quiet desert with a crescent moon, divine calm light, no people"
     ],
     "night": [
-      "one lantern glowing on an old wall at night, deep green and blue shadows, no people",
-      "a quiet street of an old city at night with warm window lights and one mosque minaret, no people",
-      "one man seen from behind standing at an open door with bright warm light coming through, contemplative mood"
+      "one lantern glowing on an old wall at the left side at night, deep green and blue shadows, no people",
+      "a quiet street of an old city at night with warm window lights and one mosque minaret at the right side, no people",
+      "one man seen from behind standing at an open door at the right side with bright warm light coming through, contemplative mood"
+    ],
+    "reflect": [
+      "one man seen from behind sitting alone on a hill at the left side at dusk, head slightly lowered, looking at a vast empty valley under a grey cloudy sky with soft rain, sorrowful but hopeful mood",
+      "one person in silhouette standing by a rainy window at the right side at night, one small candle on the windowsill, quiet sorrowful mood, soft blue and green tones",
+      "a lonely path through a misty field at dawn leading toward a distant warm light, one small figure seen from behind walking far away at the left side, mood of grief turning into hope"
     ]
   }
 }
