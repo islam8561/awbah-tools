@@ -520,9 +520,9 @@ function awbCardData(){
  if(type==='آية'){
   d.main=(meta.vtext&&mainF.trim()===(meta.plain||'').trim())?meta.vtext:mainF;
   d.ref=(meta.refAr&&srcF.trim()===(meta.plainRef||'').trim())?meta.refAr:srcF;
-  if(meta.reminder)d.reminder=meta.reminder;
  }else if(type==='حديث'){d.main=mainF;d.source=srcF;d.grade=$('grade').value;}
  else{d.main=mainF;const c=srcF.replace('حصن المسلم — ','').trim();if(c)d.cat=c;}
+ if(meta.reminder)d.reminder=meta.reminder;
  return d;
 }
 function drawNow(){const sz=$('size').value;let w=1080,H=+sz;sizeNote='';

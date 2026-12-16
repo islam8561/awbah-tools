@@ -87,11 +87,16 @@
     for (var i = 0; i < P.length; i++) { c.globalAlpha = 0.75; c.beginPath(); c.arc(P[i][0], P[i][1], P[i][2], 0, 7); c.fill(); }
     c.globalAlpha = 1;
   }
+  // الهلال بيترسم على لوحة جانبية وبعدين يتنقل — القصّ على اللوحة الأساسية كان بيخرّم الكارت (دايرة بيضا)
   function crescent(c, cx, cy, r, col) {
-    c.save(); c.fillStyle = col; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill();
-    c.globalCompositeOperation = "destination-out";
-    c.beginPath(); c.arc(cx + r * 0.42, cy - r * 0.18, r * 0.9, 0, 7); c.fill();
-    c.restore();
+    var sz = Math.ceil(r * 2 + 4);
+    var o = (typeof document !== "undefined") ? document.createElement("canvas") : new OffscreenCanvas(sz, sz);
+    o.width = sz; o.height = sz;
+    var x = o.getContext("2d"), m = sz / 2;
+    x.fillStyle = col; x.beginPath(); x.arc(m, m, r, 0, 7); x.fill();
+    x.globalCompositeOperation = "destination-out";
+    x.beginPath(); x.arc(m + r * 0.42, m - r * 0.18, r * 0.9, 0, 7); x.fill();
+    c.drawImage(o, cx - m, cy - m);
   }
   function lantern(c, cx, cy, s, col, glow) {
     c.save();
@@ -211,21 +216,35 @@
       cy += 118;
     }
 
-    var bodyMax = py + ph - 150 - cy;
+    // المحتوى: صفوف بتتقاس الأول، وبعدين تتوسّط رأسيًا جوّه اللوحة
+    var bodyMax = py + ph - 44 - cy, rows = [], txtW = pw - 110;
+    function row(t, font, size, color, gap, lh, bold) {
+      var L = wrap(c, t, font, txtW - 30); rows.push({ lines: L, size: size, color: color, gap: gap, lh: lh, bold: bold });
+    }
+    var extra = [];
     if (data.type === "آية") {
-      var fv = fitLines(c, "﴿ " + data.main + " ﴾", pw - 110, bodyMax, 64, 34, 1.5);
-      var e = block(c, fv.lines, fv.size, cy + fv.size, "#fbf7ea", 1.5, true);
-      if (data.ref) { c.fillStyle = th.accent; c.font = "700 40px Amiri"; c.fillText("[" + data.ref + "]", W / 2, e + 18); e += 58; }
-      if (data.reminder) { var rl = wrap(c, data.reminder, "400 32px Amiri", pw - 140); block(c, rl, 32, e + 46, "#cdd8d2", 1.4, false); }
+      if (data.ref) extra.push(["[" + data.ref + "]", "700 40px Amiri", 40, th.accent, 22, 1.3, true]);
     } else if (data.type === "حديث") {
-      var fh = fitLines(c, "« " + data.main + " »", pw - 110, bodyMax, 60, 32, 1.5);
-      var e2 = block(c, fh.lines, fh.size, cy + fh.size, "#fbf7ea", 1.5, true);
       var src = data.source || ""; if (data.grade) src += (src ? " — " : "") + data.grade;
-      if (src) { c.fillStyle = th.accent; c.font = "700 34px Amiri"; c.fillText(src, W / 2, e2 + 20); }
-    } else { // ذكر / تهنئة
-      var fd = fitLines(c, data.main, pw - 120, bodyMax, 56, 30, 1.5);
-      var e3 = block(c, fd.lines, fd.size, cy + fd.size, "#fbf7ea", 1.5, true);
-      if (data.cat) { c.fillStyle = "#cdd8d2"; c.font = "400 32px Amiri"; c.fillText("(" + data.cat + ")", W / 2, e3 + 18); }
+      if (src) extra.push([src, "700 34px Amiri", 34, th.accent, 24, 1.3, true]);
+    } else if (data.cat) {
+      extra.push(["(" + data.cat + ")", "400 32px Amiri", 32, "#cdd8d2", 22, 1.3, false]);
+    }
+    if (data.reminder) extra.push([data.reminder, "400 32px Amiri", 32, "#cdd8d2", 44, 1.4, false]);
+    var extraH = 0;
+    for (var k = 0; k < extra.length; k++) extraH += extra[k][4] + wrap(c, extra[k][0], extra[k][1], txtW - 30).length * extra[k][2] * extra[k][5];
+    var mainTxt = data.type === "آية" ? "﴿ " + data.main + " ﴾" : data.type === "حديث" ? "« " + data.main + " »" : data.main;
+    var big = data.type === "آية" ? 64 : data.type === "حديث" ? 60 : 56;
+    var fm = fitLines(c, mainTxt, txtW, bodyMax - extraH, big, 30, 1.5);
+    rows.push({ lines: fm.lines, size: fm.size, color: "#fbf7ea", gap: 0, lh: 1.5, bold: true });
+    for (k = 0; k < extra.length; k++) row.apply(null, extra[k]);
+    var total = 0;
+    for (k = 0; k < rows.length; k++) total += rows[k].gap + rows[k].lines.length * rows[k].size * rows[k].lh;
+    var y = cy + Math.max(0, (bodyMax - total) / 2);
+    for (k = 0; k < rows.length; k++) {
+      var R = rows[k]; y += R.gap;
+      block(c, R.lines, R.size, y + R.size * 0.95, R.color, R.lh, R.bold);
+      y += R.lines.length * R.size * R.lh;
     }
 
     // براند تحت اللوحة
