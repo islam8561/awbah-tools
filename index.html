@@ -83,6 +83,11 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
         <button class="sP" data-s="P" aria-pressed="false"><span>بوست طويل</span></button>
 </div>
 </div>
+<div id="zBox" hidden style="display:none;gap:10px">
+<label>مشهد البطاقة
+<select id="zTheme"><option value="auto">تلقائي حسب المناسبة</option><option value="fast">صيام (فانوس وهلال)</option><option value="mosque">جمعة (مسجد)</option><option value="eid">عيد (فوانيس ذهبي)</option><option value="dhikr">ذكر (أوراق)</option><option value="verse">آية (نور)</option><option value="night">تذكير (نجوم)</option></select></label>
+<small>في «بطاقة أوبة»: «العنوان» = الكلمة الكبيرة فوق (مثل: صيام الخميس)، و«النص» = الآية أو الحديث، و«المصدر» و«درجة الحديث» تحته، و«المقدّمة» = سطر التذكير الصغير في الآخر. لو رفعت صورة (من Gemini مثلًا) بتبقى هي الخلفية، والمشهد بيحدد ألوان التظليل بس.</small>
+</div>
 <div id="eBox" hidden style="display:grid;gap:10px">
 <label>شكل الاقتباس
 <select id="qtheme"><option value="paper">ورقي فاتح</option><option value="night">ليلي غامق</option></select></label>
@@ -215,7 +220,7 @@ const cv=$('cv'),ctx=cv.getContext('2d');
 let W=1080;
 let style='A',img=null;
 const defaults={title:'لا تنسَ صيام يوم الخميس',intro:'عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال:',main:'«تُعرَضُ الأعمالُ يومَ الاثنينِ والخميسِ، فأُحِبُّ أن يُعرَضَ عملي وأنا صائمٌ»',src:'رواه الترمذي',hl:'الاثنين, والخميس',rows:'',imgpos:'bottom',qtheme:'paper',ctype:'',grade:'',badgeOn:'1',palette:'auto',ornament:'auto',fontH:'Cairo',fontB:'Amiri',logoMode:'auto',handle:'@awbah_notes',blocks:''};
-const fields=['title','intro','main','src','hl','rows','imgpos','qtheme','ctype','grade','badgeOn','palette','ornament','fontH','fontB','logoMode','handle','blocks'];
+const fields=['title','intro','main','src','hl','rows','imgpos','qtheme','ctype','grade','badgeOn','palette','ornament','fontH','fontB','logoMode','handle','blocks','zTheme'];
 let saved={};try{saved=JSON.parse(localStorage.getItem('awbah-tpl')||'{}')}catch(e){}
 fields.forEach(f=>$(f).value=saved[f]??defaults[f]);
 if(saved.style)style=saved.style;if(saved.size)$('size').value=saved.size;
@@ -514,15 +519,16 @@ function awbCardData(){
  const ct=$('ctype').value;
  const type=ct==='quran'?'آية':ct==='hadith'?'حديث':ct==='dua'?'ذكر':(meta.type||'تهنئة');
  const THT={'آية':'verse','حديث':'night','ذكر':'dhikr','تهنئة':'eid'};
- const topic=(meta.topic||'').trim()||$('title').value.trim();
- const d={theme:meta.theme||THT[type]||'night',occKey:meta.occKey||'',topic,type,brand:'أوبة رفيق المسلم',handle:'awbah.notes'};
+ const topic=$('title').value.trim()||(meta.topic||'').trim();
+ const zt=$('zTheme').value;
+ const d={theme:(zt&&zt!=='auto')?zt:(meta.theme||THT[type]||'night'),occKey:meta.occKey||'',topic,type,brand:'أوبة رفيق المسلم',handle:'awbah.notes'};
  const mainF=$('main').value,srcF=$('src').value;
  if(type==='آية'){
   d.main=(meta.vtext&&mainF.trim()===(meta.plain||'').trim())?meta.vtext:mainF;
   d.ref=(meta.refAr&&srcF.trim()===(meta.plainRef||'').trim())?meta.refAr:srcF;
  }else if(type==='حديث'){d.main=mainF;d.source=srcF;d.grade=$('grade').value;}
  else{d.main=mainF;const c=srcF.replace('حصن المسلم — ','').trim();if(c)d.cat=c;}
- if(meta.reminder)d.reminder=meta.reminder;
+ const rem=$('intro').value.trim();if(rem)d.reminder=rem;
  return d;
 }
 function drawNow(){const sz=$('size').value;let w=1080,H=+sz;sizeNote='';
@@ -710,7 +716,7 @@ let url=null;
 function render(){
  const H=drawNow();
  $('fBox').style.display=style==='F'?'grid':'none';$('out').style.touchAction=style==='F'?'none':'';$('msg').textContent=sizeNote||$('msg').textContent;
- $('eBox').hidden=style!=='E';$('eBox').style.display=style==='E'?'grid':'none';$('dBox').hidden=style!=='D';$('dBox').style.display=style==='D'?'grid':'none';
+ $('zBox').hidden=style!=='Z';$('zBox').style.display=style==='Z'?'grid':'none';$('eBox').hidden=style!=='E';$('eBox').style.display=style==='E'?'grid':'none';$('dBox').hidden=style!=='D';$('dBox').style.display=style==='D'?'grid':'none';
  cv.toBlob(b=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('out').src=url;$('out').dataset.blob='1';lastBlob=b},'image/png');
  $('prompt').textContent=prompts[style];
  document.querySelectorAll('#styles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===style));
@@ -870,7 +876,8 @@ const AWB=(()=>{
   const d=dt||today(),o=firstOcc(d),r=await build(d);
   window.__AWBCARD=toCard(r,o);
   try{prompts.Z=await dayPrompt(window.__AWBCARD.theme,ordv(d));}catch(e){}
-  fillPreset({title:noEmoji(r.banner)||'',intro:'',main:r.main,src:r.src,ctype:r.ctype,grade:r.grade,hl:''});
+  const C=window.__AWBCARD;$('zTheme').value='auto';
+  fillPreset({title:C.topic||noEmoji(r.banner)||'',intro:C.reminder||'',main:r.main,src:r.src,ctype:r.ctype,grade:r.grade,hl:''});
   const btn=document.querySelector('#styles [data-s="'+(r.style||'Z')+'"]');if(btn)btn.click();
   return r;
  }
