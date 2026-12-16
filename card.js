@@ -180,15 +180,25 @@
     return "rgba(" + r + "," + g + "," + b + "," + a + ")";
   }
 
+  // صورة خلفية (من Gemini): تملا الكارت (cover) + تظليل أخضر خفيف للهوية والقراءة
+  function drawPhoto(c, img, th) {
+    var r = Math.max(W / img.width, Hh / img.height), w = img.width * r, h = img.height * r;
+    c.drawImage(img, (W - w) / 2, (Hh - h) / 2, w, h);
+    var g = c.createLinearGradient(0, 0, 0, Hh);
+    g.addColorStop(0, hexA(th.g[0], 0.55)); g.addColorStop(0.5, hexA(th.g[1], 0.25)); g.addColorStop(1, hexA(th.g[2], 0.75));
+    c.fillStyle = g; c.fillRect(0, 0, W, Hh);
+  }
+
   function draw(c, data, assets) {
     assets = assets || {};
     var th = THEMES[themeFor(data)];
     c.clearRect(0, 0, W, Hh);
-    drawScene(c, th);
+    var photo = assets.photo;
+    if (photo) drawPhoto(c, photo, th); else drawScene(c, th);
 
-    // لوحة شبه شفافة
+    // لوحة شبه شفافة (أغمق شوية فوق الصورة عشان النص يتقري)
     var px = 86, pw = W - 172, py = 318, ph = 660;
-    RR(c, px, py, pw, ph, 42); c.fillStyle = "rgba(0,0,0,.28)"; c.fill();
+    RR(c, px, py, pw, ph, 42); c.fillStyle = photo ? "rgba(4,22,16,.55)" : "rgba(0,0,0,.28)"; c.fill();
     c.strokeStyle = hexA("#b8912a", 0.55); c.lineWidth = 2; c.stroke();
 
     var cy = py + 118;

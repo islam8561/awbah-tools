@@ -1,0 +1,36 @@
+{
+  "_شرح": "ده ملف برومبت صور أوبة. عدّله من GitHub بالقلم ✎ واحفظ. style = شكل كل الصور (الألوان والإحساس). themes = مشهد كل موضوع، وكل موضوع فيه كذا مشهد بيتبدّلوا يوم ورا يوم. اكتب بالإنجليزي. متكتبش أي نص أو كلام جوّه الصورة — التطبيق بيكتب الآية والحديث بنفسه.",
+  "style": "cinematic soft painterly illustration, warm golden light, calm and peaceful Islamic atmosphere, deep green and gold color palette, gentle depth of field, high detail",
+  "themes": {
+    "fast": [
+      "a wooden table at sunset with dates in a small bowl, a glass of water and a glowing lantern, a mosque silhouette through an arched window",
+      "a quiet rooftop at dusk with a crescent moon, a lantern and a plate of dates, soft city lights far away",
+      "a calm prayer room at golden hour with a lantern on the floor and a bowl of dates beside a prayer rug"
+    ],
+    "mosque": [
+      "the inside of a grand mosque with soft light rays coming through high windows, green carpet with geometric patterns",
+      "a man seen from behind sitting alone in a mosque reading an open Quran on a wooden stand, soft green light",
+      "a peaceful mosque courtyard at sunrise with arches and a fountain, warm light"
+    ],
+    "eid": [
+      "festive golden lanterns hanging above a mosque courtyard at night, warm joyful light",
+      "a beautiful mosque at sunrise decorated with lights, families seen from far away walking to prayer",
+      "a table with traditional sweets and dates under glowing lanterns, celebratory warm mood"
+    ],
+    "dhikr": [
+      "prayer beads resting on an open book next to a window with green plants and soft morning light",
+      "a calm garden at dawn with dew on green leaves and a small fountain, peaceful",
+      "a person seen from behind sitting on a prayer rug by a large window, morning light, plants around"
+    ],
+    "verse": [
+      "an open Quran on a wooden stand with soft light rays falling on it, dark green background",
+      "a group of people seen from above sitting in a circle on a green octagonal carpet around an open Quran",
+      "the night sky full of stars over a quiet desert with a crescent moon, divine calm light"
+    ],
+    "night": [
+      "a lone lantern glowing on an old wall at night, deep green and blue shadows",
+      "a quiet street of an old city at night with warm window lights and a mosque minaret",
+      "a man seen from behind standing at an open door with bright warm light coming through, contemplative mood"
+    ]
+  }
+}

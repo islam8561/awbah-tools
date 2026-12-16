@@ -526,7 +526,7 @@ function awbCardData(){
  return d;
 }
 function drawNow(){const sz=$('size').value;let w=1080,H=+sz;sizeNote='';
- if(style==='Z'){W=1080;cv.width=1080;cv.height=1350;ctx.clearRect(0,0,1080,1350);if(window.AwbahCard)AwbahCard.draw(ctx,awbCardData(),{logo:(logo&&logo.complete?logo:null)});return 1350}
+ if(style==='Z'){W=1080;cv.width=1080;cv.height=1350;ctx.clearRect(0,0,1080,1350);if(window.AwbahCard)AwbahCard.draw(ctx,awbCardData(),{logo:(logo&&logo.complete?logo:null),photo:(img&&img.complete&&img.naturalWidth?img:null)});return 1350}
  if(sz==='L'){w=1920;H=1080;if('ABCDE'.includes(style)){w=1080;H=1080;sizeNote='هذا الستايل للأحجام الطولية، فاتعمل مربع. العريض للستايلات الجديدة (ج، ح، ط، ي، حر).'}}
  W=w;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
  if(style==='F'&&!hitRects.length&&!blocks.length)loadBlocks();
@@ -792,6 +792,15 @@ const AWB=(()=>{
  const TOPIC_K={ramadan_day:'شهر رمضان',laylat_alqadr:'ليلة القدر',ashr_dhulhijja:'عشر ذي الحجّة',arafah:'يوم عرفة',ashura:'يوم عاشوراء',tasua:'تاسوعاء',muharram:'شهر الله المحرّم',fast_white:'الأيام البيض',eid_adha:'عيد الأضحى المبارك',eid_fitr:'عيد الفطر المبارك',friday_kahf:'يوم الجمعة',friday_salah_nabi:'يوم الجمعة',friday_hour:'يوم الجمعة'};
  const REM_K={ramadan_day:'رمضان شهر الصيام والقرآن، فاغتنمه',laylat_alqadr:'التمس ليلة القدر في وتر العشر الأواخر',ashr_dhulhijja:'أكثِر من العمل الصالح والذكر في عشر ذي الحجّة',arafah:'صيام يوم عرفة سُنّة لغير الحاجّ',ashura:'من السُّنَّة صيام يوم عاشوراء',tasua:'يُستحبّ صيام التاسع مع العاشر',muharram:'من السُّنَّة الإكثار من الصيام في المحرّم',fast_mon_thu:'من السُّنَّة صيام الاثنين والخميس تطوُّعًا',fast_white:'من السُّنَّة صيام ثلاثة أيام من كل شهر',friday_kahf:'من هَدْي النبي ﷺ قراءة سورة الكهف يوم الجمعة',friday_salah_nabi:'أكثِر من الصلاة على النبي ﷺ يوم الجمعة',friday_hour:'في الجمعة ساعةُ إجابةٍ، فأكثِر فيها من الدعاء'};
  const TBT={'آية':'آية اليوم','حديث':'تذكير','ذكر':'ذكر اليوم','تهنئة':'تهنئة'},THT={'آية':'verse','حديث':'night','ذكر':'dhikr','تهنئة':'eid'};
+ // برومبت صورة اليوم من prompts.json (نفس ملف البوت) — GUARD ثابت، لازم يطابق images.py في awbah-bot
+ const GUARD='People only seen from behind or from far away, no faces visible. No text, no letters, no words, no Arabic or any writing, no calligraphy, no logos, no watermark. Vertical 4:5 composition.';
+ let PJ=null;
+ async function dayPrompt(theme,seed){
+  if(!PJ)PJ=await fetch('prompts.json?v='+Date.now()).then(r=>r.json());
+  const T=PJ.themes||{};let sc=T[theme]||T.night||[''];if(typeof sc==='string')sc=[sc];
+  const scene=String(sc[seed%sc.length]||'').trim().replace(/\.$/,''),st=String(PJ.style||'').trim().replace(/\.$/,'');
+  return [scene,st].filter(Boolean).join(', ')+'. '+GUARD;
+ }
  function toCard(r,o){
   const k=o.key,typ=r.type;
   const theme=THEME_K[k]||THT[typ]||'night';
@@ -860,6 +869,7 @@ const AWB=(()=>{
  async function fillToday(dt){
   const d=dt||today(),o=firstOcc(d),r=await build(d);
   window.__AWBCARD=toCard(r,o);
+  try{prompts.Z=await dayPrompt(window.__AWBCARD.theme,ordv(d));}catch(e){}
   fillPreset({title:noEmoji(r.banner)||'',intro:'',main:r.main,src:r.src,ctype:r.ctype,grade:r.grade,hl:''});
   const btn=document.querySelector('#styles [data-s="'+(r.style||'Z')+'"]');if(btn)btn.click();
   return r;
