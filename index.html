@@ -60,6 +60,10 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 </header>
 <main>
 <section class="panel" aria-label="المحتوى">
+<div style="margin:2px 0 14px">
+<button class="btn" id="todayBtn" type="button" style="width:100%;min-height:54px;font-size:16px">⚡ منشور اليوم — محتوى موثّق تلقائي</button>
+<div id="todayMsg" style="color:var(--mute);font-size:13px;margin-top:6px;min-height:1.2em"></div>
+</div>
 <div>
 <div style="font-weight:600;font-size:14px;margin-bottom:6px">الستايل</div>
 <div class="styles" id="styles">
@@ -739,6 +743,104 @@ $('peek').addEventListener('click',()=>$('out').scrollIntoView({behavior:'smooth
 try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'a.png',{type:'image/png'})]}))$('share').hidden=false}catch(e){}
 $('share').addEventListener('click',async()=>{if(!lastBlob)return;try{await navigator.share({files:[new File([lastBlob],fname(),{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')$('msg').textContent='المشاركة مش متاحة هنا، استخدم التحميل'}});
 document.fonts.load(F(900,40,'Cairo'));document.fonts.load(F(800,40,'Cairo'));document.fonts.load(F(700,40,'Cairo'));document.fonts.load(F(400,40,'Amiri'));document.fonts.load(F(700,40,'Amiri'));
+
+/* ===== «منشور اليوم»: نفس منطق بوت أوبة بالظبط (نفس البيانات والحساب والبذرة) ===== */
+const AWB=(()=>{
+ const DAT='https://raw.githubusercontent.com/islam8561/awbah-app/main/www/data/';
+ const cache={};
+ const load=n=>cache[n]||(cache[n]=fetch(DAT+n).then(r=>{if(!r.ok)throw new Error('data '+n);return r.json()}));
+ const SC=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+ const SN=["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+ const FAMOUS=[[2,255],[2,286],[3,8],[3,26],[3,173],[13,28],[14,7],[16,97],[25,74],[39,53],[40,60],[65,2],[65,3],[94,5],[2,152],[29,69],[42,19],[50,16],[57,4],[67,2],[2,45],[2,153],[3,139],[3,159],[11,88],[12,87],[33,41],[47,7],[2,201],[18,10]];
+ const FASTA=[[2,183],[2,185],[2,186],[97,1],[97,3],[44,3]];
+ const KAHF=[1,2,10,13,29,46,88,103,107,110];
+ const WDP=["الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"];
+ // تحويل هجري جدولي — نفس معادلة البوت (بايثون)
+ const fl=Math.floor;
+ function jdn(y,m,d){const a=fl((14-m)/12),y2=y+4800-a,m2=m+12*a-3;return d+fl((153*m2+2)/5)+365*y2+fl(y2/4)-fl(y2/100)+fl(y2/400)-32045}
+ function toHijri(dt){let l=jdn(dt.getFullYear(),dt.getMonth()+1,dt.getDate())-1948440+10632;const n=fl((l-1)/10631);l=l-10631*n+354;const j=fl((10985-l)/5316)*fl((50*l)/17719)+fl(l/5670)*fl((43*l)/15238);l=l-fl((30-j)/15)*fl((17719*j)/50)-fl(j/16)*fl((15238*j)/43)+29;const month=fl((24*l)/709),day=l-fl((709*month)/24),year=30*n+j-30;return[year,month,day]}
+ const pyWd=dt=>(dt.getDay()+6)%7;           // JS Sun=0 -> Python Mon=0
+ const ordv=dt=>fl(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())/86400000)+719163;
+ const pick=(a,s)=>a[s%a.length];
+ const flatOf=(s,a)=>{let f=0;for(let i=0;i<s-1;i++)f+=SC[i];return f+a-1};
+ const locate=f=>{let i=f;for(let s=0;s<114;s++){if(i<SC[s])return[SN[s],i+1];i-=SC[s]}return['?',0]};
+ const noEmoji=t=>(t||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}←-⇿⬀-⯿️]/gu,'').replace(/\s+/g,' ').trim();
+
+ // occasions() — نفس ترتيب الإلحاق في بايثون؛ ناخد الأول
+ function firstOcc(dt){
+  const [hy,hm,hd]=toHijri(dt),wd=pyWd(dt),out=[];
+  if(hm===9)out.push(['ramadan_day','رمضان — اليوم '+hd]);
+  if(hm===12&&hd>=1&&hd<=9)out.push(['ashr_dhulhijja',null]);
+  if(hm===12&&hd===9)out.push(['arafah',null]);
+  if(hm===12&&hd===10)out.push(['eid_adha','عيد الأضحى']);
+  if(hm===10&&hd===1)out.push(['eid_fitr','عيد الفطر']);
+  if(hm===1&&hd===10)out.push(['ashura',null]);
+  if(hm===1&&hd===9)out.push(['tasua',null]);
+  if(hm===1&&hd>=1&&hd<=11)out.push(['muharram',null]);
+  if(wd===4){out.push(['friday_kahf',null]);out.push(['friday_salah_nabi',null]);out.push(['friday_hour',null]);}
+  if(wd===0||wd===3)out.push(['fast_mon_thu','صيام '+WDP[wd]]);
+  if(hd===13||hd===14||hd===15)out.push(['fast_white',null]);
+  if(!out.length)out.push(['daily_general',null]);
+  return {hy,hm,hd,wd,key:out[0][0],title:out[0][1]};
+ }
+
+ async function verse(surah,aya,banner){
+  const q=await load('quran.json'),f=flatOf(surah,aya),[nm,ay]=locate(f);
+  return {type:'آية',style:'I',ctype:'quran',banner,main:q.e[f].trim(),src:nm+': '+ay,grade:''};
+ }
+ async function verseFlat(f,banner){
+  const q=await load('quran.json'),[nm,ay]=locate(f);
+  return {type:'آية',style:'I',ctype:'quran',banner,main:q.e[f].trim(),src:nm+': '+ay,grade:''};
+ }
+ async function hadith(id,banner){
+  const d=(await load('hadith.json')).l,h=d.find(x=>x.i===id);
+  return {type:'حديث',style:'A',ctype:'hadith',banner,main:h.t.trim(),src:h.a||'',grade:h.g||''};
+ }
+ async function dhikr(catId,idx,banner){
+  const hs=await load('hisn.json'),c=hs.find(x=>x.id===catId),it=c.z[((idx%c.z.length)+c.z.length)%c.z.length];
+  return {type:'ذكر',style:'H',ctype:'dua',banner,main:it.t.trim(),src:'حصن المسلم — '+c.n,grade:''};
+ }
+ async function general(seed,banner){
+  const m=seed%3;
+  if(m===0){const r=pick(FAMOUS,seed);return verse(r[0],r[1],banner);}
+  if(m===1){const ids=(await load('hadith.json')).l.map(x=>x.i);return hadith(pick(ids,seed),banner);}
+  const z=(await load('hisn.json'))[0].z;return dhikr(27,seed%z.length,banner);
+ }
+
+ async function build(dt){
+  const o=firstOcc(dt),seed=ordv(dt),k=o.key;
+  if(k==='ramadan_day')return verse(...pick(FASTA,seed),'🌙 '+o.title);
+  if(k==='friday_kahf')return verse(18,pick(KAHF,seed),'🕌 يوم الجمعة — من هديه قراءة سورة الكهف');
+  if(k==='friday_salah_nabi')return dhikr(23,seed%2,'ﷺ يوم الجمعة — أكثِر من الصلاة على النبي');
+  if(k==='friday_hour')return hadith(65755,'🤲 يوم الجمعة — التمس ساعة الإجابة آخر العصر');
+  if(k==='arafah')return verse(2,201,'🕋 يوم عرفة — أكثِر من الدعاء (صيامه سُنّة لغير الحاجّ)');
+  if(k==='ashura')return verse(2,186,'🌙 يوم عاشوراء — من السُّنّة صيامه');
+  if(k==='tasua')return verse(2,186,'🌙 تاسوعاء — يُستحبّ صيامه مع عاشوراء');
+  if(k==='muharram')return general(seed,'🌙 شهر الله المحرّم — من السُّنّة الإكثار من الصيام فيه');
+  if(k==='ashr_dhulhijja')return general(seed,'🕋 من عشر ذي الحجّة — أكثِر من العمل الصالح والذكر');
+  if(k==='eid_adha'||k==='eid_fitr')return {type:'تهنئة',style:'H',ctype:'',banner:o.title,main:'تقبّل الله منّا ومنكم صالح الأعمال، وكلّ عام وأنتم إلى الله أقرب.',src:'',grade:''};
+  if(k==='fast_mon_thu')return general(seed,'🌿 '+o.title+' — من السُّنّة صيامه تطوّعًا');
+  if(k==='fast_white')return general(seed,'🌙 الأيام البيض — من السُّنّة صيام ثلاثة أيام من كل شهر');
+  return general(seed,null);
+ }
+
+ async function fillToday(dt){
+  const r=await build(dt||today());
+  fillPreset({title:noEmoji(r.banner)||'',intro:'',main:r.main,src:r.src,ctype:r.ctype,grade:r.grade,hl:''});
+  const btn=document.querySelector('#styles [data-s="'+r.style+'"]');if(btn)btn.click();
+  return r;
+ }
+ return {build,fillToday,firstOcc,toHijri,_v:verseFlat};
+})();
+
+(function(){
+ const b=$('todayBtn');if(!b)return;
+ const run=async()=>{try{$('todayMsg').textContent='جاري تحضير منشور اليوم…';await AWB.fillToday();$('todayMsg').textContent='اتملّى بمحتوى اليوم — راجعه واختار ستايل وحمّله';}
+  catch(e){$('todayMsg').textContent='تعذّر تحميل المحتوى (تأكد من الاتصال) — '+e.message;}};
+ b.addEventListener('click',run);
+ try{if(new URLSearchParams(location.search).has('today'))setTimeout(run,300);}catch(e){}
+})();
+
 render();document.fonts.ready.then(()=>setTimeout(render,50));
 }
 </script>
