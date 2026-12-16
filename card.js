@@ -238,7 +238,7 @@
     if (data.reminder) extra.push([data.reminder, "400 32px Amiri", 32, "#cdd8d2", 44, 1.4, false]);
     var extraH = 0;
     for (var k = 0; k < extra.length; k++) extraH += extra[k][4] + wrap(c, extra[k][0], extra[k][1], txtW - 30).length * extra[k][2] * extra[k][5];
-    var mainTxt = data.type === "آية" ? "﴿ " + data.main + " ﴾" : data.type === "حديث" ? (/[«»"]/.test(data.main) ? data.main : "« " + data.main + " »") : data.main;
+    var mainTxt = data.type === "آية" ? "﴿ " + data.main + " ﴾" : data.type === "حديث" ? (/[«»"]/.test(data.main) || /^\s*(عن|عَنْ|عَنِ|عَن|قال|قَالَ)\s/.test(data.main) ? data.main : "« " + data.main + " »") : data.main;
     var big = data.type === "آية" ? 64 : data.type === "حديث" ? 60 : 56;
     var fm = fitLines(c, mainTxt, txtW, bodyMax - extraH, big, 30, 1.5);
     rows.push({ lines: fm.lines, size: fm.size, color: "#fbf7ea", gap: 0, lh: 1.5, bold: true });
