@@ -34,7 +34,7 @@ small{color:var(--mute);font-weight:400;font-size:13px}
 .sA{background:linear-gradient(#7a2140 55%,#f4ece0 55%)}.sB{background:linear-gradient(135deg,#e9b8ad,#b9c8b5,#8fa6ad);color:#2f4448!important}.sC{background:linear-gradient(#0d1d6b,#2a3fa8)}.sE{background:linear-gradient(135deg,#f5efe3 50%,#16302a 50%)}.sD{background:linear-gradient(#e9e8e4 45%,#2e7d57 45%);color:#1d5c40!important}
 .sL{background:linear-gradient(150deg,#070c1a 0%,#16213d 55%,#0a1120 100%)}
 .sP{background:linear-gradient(150deg,#ffffff 0%,#e9eef5 60%,#f7f9fc 100%);color:#16233a}
-.sF{background:repeating-linear-gradient(45deg,#2a1a20 0 10px,#3a2530 10px 20px)}.sG{background:linear-gradient(135deg,#175043,#0e2a24)}.sH{background:linear-gradient(135deg,#1b2650,#0b1026)}.sI{background:linear-gradient(135deg,#8e2d4c,#5a1730)}.sJ{background:linear-gradient(135deg,#1f5f68,#10323a)}.sK{background:linear-gradient(135deg,#f8f3e9 60%,#e8dfca 60%);color:#4a5a3a!important}
+.sF{background:repeating-linear-gradient(45deg,#2a1a20 0 10px,#3a2530 10px 20px)}.sG{background:linear-gradient(135deg,#175043,#0e2a24)}.sH{background:linear-gradient(135deg,#1b2650,#0b1026)}.sI{background:linear-gradient(135deg,#8e2d4c,#5a1730)}.sJ{background:linear-gradient(135deg,#1f5f68,#10323a)}.sK{background:linear-gradient(135deg,#f8f3e9 60%,#e8dfca 60%);color:#4a5a3a!important}.sZ{background:linear-gradient(150deg,#0a2a22,#0f3d2e 60%,#071f18)}.sZ span{background:rgba(233,196,106,.95);color:#0a2a22}
 .panel details{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.panel details>summary{font-size:15px}
 .chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--mute)}
 footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}footer a{color:var(--acc)}
@@ -67,6 +67,7 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <div>
 <div style="font-weight:600;font-size:14px;margin-bottom:6px">الستايل</div>
 <div class="styles" id="styles">
+<button class="sZ" data-s="Z" aria-pressed="false"><span>★ بطاقة أوبة</span></button>
 <button class="sA" data-s="A" aria-pressed="true"><span>بطاقة حديث</span></button>
 <button class="sB" data-s="B" aria-pressed="false"><span>هادئ مائي</span></button>
 <button class="sC" data-s="C" aria-pressed="false"><span>لوحة ليلية</span></button>
@@ -206,6 +207,7 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <footer>نص القرآن المستخدم في الفحص: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a> (Simple 1.1، رخصة CC BY 3.0، غير معدَّل). الأحاديث: مجموعة <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener">fawazahmed0/hadith-api</a> المفتوحة. صور اختيارية من <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>.</footer>
 <canvas id="cv" hidden></canvas>
 <script src="checker.js"></script>
+<script src="card.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -223,6 +225,7 @@ B:'Soft abstract watercolor background on textured paper, wide diagonal washes o
 C:'Textured gouache / oil painting, deep blue night scene: [a man leaning on an old window under a glowing lantern], warm light against cool blue shadows, the figure seen from behind or in shadow with no visible face, cinematic and quiet. Keep the lower half darker and simple for text. No text, no letters, no logos, no watermark. Vertical 4:5.',
 D:'Realistic still life of [a glass of water, dates in a small bowl and prayer beads], isolated on a plain light warm-grey background, soft natural shadow, clean and calm, high detail. No text, no letters, no logos, no watermark. Landscape 4:3.',
 F:'Soft abstract dark background with gentle texture and lots of empty space, [night sky / deep green paper], no objects in the center. No text, no letters, no logos, no watermark. Vertical 4:5.',G:'Quiet atmospheric background for a story card: [night desert under stars / lantern light on a wall], dark and calm, no people, no faces. No text, no letters, no logos, no watermark. Vertical 4:5.',H:'Soft dark background with a faint crescent and stars glow, very calm, empty centre for text. No text, no letters, no logos, no watermark. Vertical 4:5.',I:'Deep green or deep blue background with subtle Islamic geometric pattern, calm, empty centre. No text, no letters, no logos, no watermark. Vertical 4:5.',J:'Wide cinematic landscape background [desert dunes at dusk / starry sky over the sea], dark lower half for text, no people. No text, no letters, no logos, no watermark. Landscape 16:9.',E:'Soft abstract background for a quote card: [warm cream handmade paper with faint watercolor stains / deep green night sky with soft light], very calm, minimal, lots of empty space, subtle texture. No text, no letters, no logos, no watermark. Vertical 4:5.',L:'Soft night-sky texture background, deep midnight blue fading to near-black, faint scattered stars, very subtle film grain, a dim blue glow low on the horizon, lots of empty space in the middle. No text, no letters, no calligraphy, no logos, no watermark. Vertical 4:5.',P:'هذا الستايل بوست فيسبوك: خلفية بيضاء وإطار منشور، مفيش صورة خلفية. النص بس هو اللي بيتغيّر.'};
+prompts.Z='بطاقة أوبة الجاهزة — تصميم مشهدي يختار المشهد تلقائيًا حسب المناسبة (صيام، جمعة، عيد، ذكر، آية...). استعمل زر «منشور اليوم» فوق ليتملّى تلقائيًا، أو عدّل النص ثم حمّل.';
 const strip=s=>s.replace(/[ً-ْٰـ«»"“”'،؛.,:!؟?()]/g,'');
 const fam=f=>f[0]==='!'?f.slice(1):f==='Cairo'?($('fontH').value||'Cairo'):f==='Amiri'?($('fontB').value||'Amiri'):f;
 const F=(w,s,f)=>`${w} ${s}px "${fam(f)}",serif`;
@@ -506,7 +509,24 @@ const DRAW={A:drawA,B:drawB,C:drawC,D:drawD,E:drawE,F:drawFree,G:drawG,H:drawH,I
 let sizeNote='';
 function fontGuard(){const need=new Set([$('fontH').value,$('fontB').value]);if(style==='I')need.add('Amiri Quran');if(style==='F')blocks.forEach(b=>need.add(b.f));
  const miss=[...need].filter(n=>n&&!document.fonts.check(`700 40px "${n}"`));if(miss.length&&!fontGuard.busy){fontGuard.busy=1;Promise.all(miss.map(loadFont)).finally(()=>{fontGuard.busy=0;render()})}}
+function awbCardData(){
+ const meta=window.__AWBCARD||{};
+ const ct=$('ctype').value;
+ const type=ct==='quran'?'آية':ct==='hadith'?'حديث':ct==='dua'?'ذكر':(meta.type||'تهنئة');
+ const THT={'آية':'verse','حديث':'night','ذكر':'dhikr','تهنئة':'eid'};
+ const topic=(meta.topic||'').trim()||$('title').value.trim();
+ const d={theme:meta.theme||THT[type]||'night',occKey:meta.occKey||'',topic,type,brand:'أوبة رفيق المسلم',handle:'awbah.notes'};
+ const mainF=$('main').value,srcF=$('src').value;
+ if(type==='آية'){
+  d.main=(meta.vtext&&mainF.trim()===(meta.plain||'').trim())?meta.vtext:mainF;
+  d.ref=(meta.refAr&&srcF.trim()===(meta.plainRef||'').trim())?meta.refAr:srcF;
+  if(meta.reminder)d.reminder=meta.reminder;
+ }else if(type==='حديث'){d.main=mainF;d.source=srcF;d.grade=$('grade').value;}
+ else{d.main=mainF;const c=srcF.replace('حصن المسلم — ','').trim();if(c)d.cat=c;}
+ return d;
+}
 function drawNow(){const sz=$('size').value;let w=1080,H=+sz;sizeNote='';
+ if(style==='Z'){W=1080;cv.width=1080;cv.height=1350;ctx.clearRect(0,0,1080,1350);if(window.AwbahCard)AwbahCard.draw(ctx,awbCardData(),{logo:(logo&&logo.complete?logo:null)});return 1350}
  if(sz==='L'){w=1920;H=1080;if('ABCDE'.includes(style)){w=1080;H=1080;sizeNote='هذا الستايل للأحجام الطولية، فاتعمل مربع. العريض للستايلات الجديدة (ج، ح، ط، ي، حر).'}}
  W=w;cv.width=W;cv.height=H;ctx.clearRect(0,0,W,H);
  if(style==='F'&&!hitRects.length&&!blocks.length)loadBlocks();
@@ -765,6 +785,19 @@ const AWB=(()=>{
  const flatOf=(s,a)=>{let f=0;for(let i=0;i<s-1;i++)f+=SC[i];return f+a-1};
  const locate=f=>{let i=f;for(let s=0;s<114;s++){if(i<SC[s])return[SN[s],i+1];i-=SC[s]}return['?',0]};
  const noEmoji=t=>(t||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}←-⇿⬀-⯿️]/gu,'').replace(/\s+/g,' ').trim();
+ const arN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+ const stripNum=t=>(t||'').split(' ').filter(w=>!/[٠-٩]/.test(w)).join(' ').trim();
+ // الثيم (المشهد) والعنوان وسطر التذكير حسب المناسبة — نفس منطق البوت (to_card في بايثون)
+ const THEME_K={ramadan_day:'fast',laylat_alqadr:'fast',ashr_dhulhijja:'fast',arafah:'fast',ashura:'fast',tasua:'fast',muharram:'fast',fast_mon_thu:'fast',fast_white:'fast',eid_adha:'eid',eid_fitr:'eid',friday_kahf:'mosque',friday_salah_nabi:'mosque',friday_hour:'mosque'};
+ const TOPIC_K={ramadan_day:'شهر رمضان',laylat_alqadr:'ليلة القدر',ashr_dhulhijja:'عشر ذي الحجّة',arafah:'يوم عرفة',ashura:'يوم عاشوراء',tasua:'تاسوعاء',muharram:'شهر الله المحرّم',fast_white:'الأيام البيض',eid_adha:'عيد الأضحى المبارك',eid_fitr:'عيد الفطر المبارك',friday_kahf:'يوم الجمعة',friday_salah_nabi:'يوم الجمعة',friday_hour:'يوم الجمعة'};
+ const REM_K={ramadan_day:'رمضان شهر الصيام والقرآن، فاغتنمه',laylat_alqadr:'التمس ليلة القدر في وتر العشر الأواخر',ashr_dhulhijja:'أكثِر من العمل الصالح والذكر في عشر ذي الحجّة',arafah:'صيام يوم عرفة سُنّة لغير الحاجّ',ashura:'من السُّنَّة صيام يوم عاشوراء',tasua:'يُستحبّ صيام التاسع مع العاشر',muharram:'من السُّنَّة الإكثار من الصيام في المحرّم',fast_mon_thu:'من السُّنَّة صيام الاثنين والخميس تطوُّعًا',fast_white:'من السُّنَّة صيام ثلاثة أيام من كل شهر',friday_kahf:'من هَدْي النبي ﷺ قراءة سورة الكهف يوم الجمعة',friday_salah_nabi:'أكثِر من الصلاة على النبي ﷺ يوم الجمعة',friday_hour:'في الجمعة ساعةُ إجابةٍ، فأكثِر فيها من الدعاء'};
+ const TBT={'آية':'آية اليوم','حديث':'تذكير','ذكر':'ذكر اليوم','تهنئة':'تهنئة'},THT={'آية':'verse','حديث':'night','ذكر':'dhikr','تهنئة':'eid'};
+ function toCard(r,o){
+  const k=o.key,typ=r.type;
+  const theme=THEME_K[k]||THT[typ]||'night';
+  const topic=TOPIC_K[k]||(k==='fast_mon_thu'?o.title:TBT[typ]||'تذكير');
+  return {theme,occKey:k,topic,type:typ,reminder:REM_K[k]||'',vtext:r.vtext||'',refAr:r.refAr||'',plain:r.main,plainRef:r.src};
+ }
 
  // occasions() — نفس ترتيب الإلحاق في بايثون؛ ناخد الأول
  function firstOcc(dt){
@@ -786,19 +819,19 @@ const AWB=(()=>{
 
  async function verse(surah,aya,banner){
   const q=await load('quran.json'),f=flatOf(surah,aya),[nm,ay]=locate(f);
-  return {type:'آية',style:'I',ctype:'quran',banner,main:q.e[f].trim(),src:nm+': '+ay,grade:''};
+  return {type:'آية',style:'Z',ctype:'quran',banner,main:q.e[f].trim(),vtext:(q.t?stripNum(q.t[f]):''),src:nm+': '+ay,refAr:nm+': '+arN(ay),grade:''};
  }
  async function verseFlat(f,banner){
   const q=await load('quran.json'),[nm,ay]=locate(f);
-  return {type:'آية',style:'I',ctype:'quran',banner,main:q.e[f].trim(),src:nm+': '+ay,grade:''};
+  return {type:'آية',style:'Z',ctype:'quran',banner,main:q.e[f].trim(),vtext:(q.t?stripNum(q.t[f]):''),src:nm+': '+ay,refAr:nm+': '+arN(ay),grade:''};
  }
  async function hadith(id,banner){
   const d=(await load('hadith.json')).l,h=d.find(x=>x.i===id);
-  return {type:'حديث',style:'A',ctype:'hadith',banner,main:h.t.trim(),src:h.a||'',grade:h.g||''};
+  return {type:'حديث',style:'Z',ctype:'hadith',banner,main:h.t.trim(),src:h.a||'',grade:h.g||''};
  }
  async function dhikr(catId,idx,banner){
   const hs=await load('hisn.json'),c=hs.find(x=>x.id===catId),it=c.z[((idx%c.z.length)+c.z.length)%c.z.length];
-  return {type:'ذكر',style:'H',ctype:'dua',banner,main:it.t.trim(),src:'حصن المسلم — '+c.n,grade:''};
+  return {type:'ذكر',style:'Z',ctype:'dua',banner,main:it.t.trim(),src:'حصن المسلم — '+c.n,grade:''};
  }
  async function general(seed,banner){
   const m=seed%3;
@@ -818,20 +851,22 @@ const AWB=(()=>{
   if(k==='tasua')return verse(2,186,'🌙 تاسوعاء — يُستحبّ صيامه مع عاشوراء');
   if(k==='muharram')return general(seed,'🌙 شهر الله المحرّم — من السُّنّة الإكثار من الصيام فيه');
   if(k==='ashr_dhulhijja')return general(seed,'🕋 من عشر ذي الحجّة — أكثِر من العمل الصالح والذكر');
-  if(k==='eid_adha'||k==='eid_fitr')return {type:'تهنئة',style:'H',ctype:'',banner:o.title,main:'تقبّل الله منّا ومنكم صالح الأعمال، وكلّ عام وأنتم إلى الله أقرب.',src:'',grade:''};
+  if(k==='eid_adha'||k==='eid_fitr')return {type:'تهنئة',style:'Z',ctype:'',banner:o.title,main:'تقبّل الله منّا ومنكم صالح الأعمال، وكلّ عام وأنتم إلى الله أقرب.',src:'',grade:''};
   if(k==='fast_mon_thu')return general(seed,'🌿 '+o.title+' — من السُّنّة صيامه تطوّعًا');
   if(k==='fast_white')return general(seed,'🌙 الأيام البيض — من السُّنّة صيام ثلاثة أيام من كل شهر');
   return general(seed,null);
  }
 
  async function fillToday(dt){
-  const r=await build(dt||today());
+  const d=dt||today(),o=firstOcc(d),r=await build(d);
+  window.__AWBCARD=toCard(r,o);
   fillPreset({title:noEmoji(r.banner)||'',intro:'',main:r.main,src:r.src,ctype:r.ctype,grade:r.grade,hl:''});
-  const btn=document.querySelector('#styles [data-s="'+r.style+'"]');if(btn)btn.click();
+  const btn=document.querySelector('#styles [data-s="'+(r.style||'Z')+'"]');if(btn)btn.click();
   return r;
  }
  return {build,fillToday,firstOcc,toHijri,_v:verseFlat};
 })();
+window.AWB=AWB;
 
 (function(){
  const b=$('todayBtn');if(!b)return;

@@ -1,0 +1,234 @@
+/* محرّك تصميم كارت أوبة المشترك — بيشتغل في المتصفح (المصمّم) وفي متصفح مخفي (البوت).
+   التصميم: مشهد ليلي أخضر (أسلوب B)، وكل موضوع له مشهده الخاص.
+   الإطار واللوجو والهوية ثابتين. العربي بيترسم بالتشكيل مظبوط (canvas native).
+   الاستخدام:  AwbahCard.draw(ctx, data, {logo: Image})
+*/
+(function (root) {
+  "use strict";
+  var W = 1080, Hh = 1350;
+
+  // ثيمات الموضوعات — كلها من عائلة الأخضر (هوية أوبة)، بمشهد ولون مميّز لكل نوع
+  var THEMES = {
+    fast:   { g: ["#0a2a22", "#0f3d2e", "#071f18"], glow: "#e0a94a", accent: "#e9c46a", scene: "fast" },
+    mosque: { g: ["#07261d", "#0d3a2b", "#05201a"], glow: "#2a9a76", accent: "#e9c46a", scene: "mosque" },
+    eid:    { g: ["#123a12", "#1c5018", "#0c2a0c"], glow: "#f0c85a", accent: "#f3d27a", scene: "eid" },
+    dhikr:  { g: ["#0c2e26", "#114834", "#0a2620"], glow: "#39b58a", accent: "#bfe9c9", scene: "leaf" },
+    verse:  { g: ["#0a2622", "#0f3d33", "#07201c"], glow: "#7ec8b8", accent: "#e9c46a", scene: "light" },
+    night:  { g: ["#0a2420", "#0e342a", "#071d19"], glow: "#c9a24a", accent: "#e9c46a", scene: "stars" }
+  };
+
+  // اختيار الثيم حسب نوع المحتوى والمناسبة (لازم يطابق منطق البوت في بايثون)
+  function themeFor(data) {
+    if (data.theme && THEMES[data.theme]) return data.theme;
+    var k = data.occKey || "";
+    if (/eid/.test(k)) return "eid";
+    if (/ramadan|laylat|ashura|tasua|muharram|arafah|fast/.test(k)) return "fast";
+    if (/friday/.test(k)) return "mosque";
+    if (data.type === "ذكر") return "dhikr";
+    if (data.type === "آية") return "verse";
+    return "night";
+  }
+
+  function RR(c, x0, y0, w, h, r) {
+    c.beginPath();
+    c.moveTo(x0 + r, y0);
+    c.arcTo(x0 + w, y0, x0 + w, y0 + h, r);
+    c.arcTo(x0 + w, y0 + h, x0, y0 + h, r);
+    c.arcTo(x0, y0 + h, x0, y0, r);
+    c.arcTo(x0, y0, x0 + w, y0, r);
+    c.closePath();
+  }
+
+  function wrap(c, txt, font, maxw) {
+    c.font = font;
+    var ws = String(txt).split(" "), lines = [], cur = "";
+    for (var i = 0; i < ws.length; i++) {
+      var t = (cur ? cur + " " : "") + ws[i];
+      if (c.measureText(t).width <= maxw || !cur) cur = t;
+      else { lines.push(cur); cur = ws[i]; }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function fitLines(c, txt, maxw, maxh, big, small, lh) {
+    for (var s = big; s >= small; s -= 2) {
+      var L = wrap(c, txt, "700 " + s + "px Amiri", maxw);
+      if (L.length * s * lh <= maxh) return { size: s, lines: L };
+    }
+    return { size: small, lines: wrap(c, txt, "700 " + small + "px Amiri", maxw) };
+  }
+
+  function block(c, lines, size, top, color, lh, bold) {
+    c.fillStyle = color; c.textAlign = "center"; c.direction = "rtl";
+    c.font = (bold ? "700 " : "400 ") + size + "px Amiri";
+    var cy = top, step = size * lh;
+    for (var i = 0; i < lines.length; i++) { c.fillText(lines[i], W / 2, cy); cy += step; }
+    return cy;
+  }
+
+  function tintLogo(img, h, color) {
+    var r = h / img.height, w = img.width * r;
+    var o = (typeof document !== "undefined")
+      ? document.createElement("canvas") : new OffscreenCanvas(Math.ceil(w), Math.ceil(h));
+    o.width = Math.ceil(w); o.height = Math.ceil(h);
+    var oc = o.getContext("2d");
+    oc.drawImage(img, 0, 0, w, h);
+    oc.globalCompositeOperation = "source-in";
+    oc.fillStyle = color; oc.fillRect(0, 0, w, h);
+    return o;
+  }
+
+  // ===== عناصر المشاهد =====
+  function star(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  function stars(c, col) {
+    var P = [[160,180,2],[260,120,1.5],[820,160,2.5],[900,260,1.5],[200,300,1.5],[880,430,2],[120,470,1.5],[520,110,1.5],[700,90,2]];
+    c.fillStyle = col;
+    for (var i = 0; i < P.length; i++) { c.globalAlpha = 0.75; c.beginPath(); c.arc(P[i][0], P[i][1], P[i][2], 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+  }
+  function crescent(c, cx, cy, r, col) {
+    c.save(); c.fillStyle = col; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill();
+    c.globalCompositeOperation = "destination-out";
+    c.beginPath(); c.arc(cx + r * 0.42, cy - r * 0.18, r * 0.9, 0, 7); c.fill();
+    c.restore();
+  }
+  function lantern(c, cx, cy, s, col, glow) {
+    c.save();
+    if (glow) { var g = c.createRadialGradient(cx, cy, 2, cx, cy, s * 1.6); g.addColorStop(0, glow); g.addColorStop(1, "rgba(0,0,0,0)"); c.globalAlpha = 0.5; c.fillStyle = g; c.beginPath(); c.arc(cx, cy, s * 1.6, 0, 7); c.fill(); c.globalAlpha = 1; }
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = s * 0.08;
+    c.beginPath(); c.moveTo(cx, cy - s * 0.78); c.lineTo(cx, cy - s * 0.5); c.stroke();
+    RR(c, cx - s * 0.3, cy - s * 0.5, s * 0.6, s * 0.12, s * 0.05); c.fill();
+    RR(c, cx - s * 0.26, cy - s * 0.38, s * 0.52, s * 0.72, s * 0.12); c.stroke();
+    c.globalAlpha = 0.9; c.beginPath(); c.arc(cx, cy, s * 0.15, 0, 7); c.fill(); c.globalAlpha = 1;
+    RR(c, cx - s * 0.28, cy + s * 0.34, s * 0.56, s * 0.12, s * 0.05); c.fill();
+    c.restore();
+  }
+  function dome(c, cx, base, w, h, col) {
+    c.fillStyle = col;
+    c.beginPath(); c.moveTo(cx - w, base);
+    c.quadraticCurveTo(cx - w, base - h * 0.7, cx, base - h);
+    c.quadraticCurveTo(cx + w, base - h * 0.7, cx + w, base);
+    c.closePath(); c.fill(); c.fillRect(cx - w, base, w * 2, 90);
+  }
+  function mosqueRow(c, col, big) {
+    var base = Hh - 60; c.fillStyle = col; c.fillRect(0, base, W, 90);
+    dome(c, W / 2, base, big ? 128 : 110, big ? 230 : 200, col);
+    c.fillRect(W / 2 - 11, base - (big ? 330 : 300), 22, big ? 130 : 120);
+    dome(c, 235, base, 80, 135, col); dome(c, 845, base, 80, 135, col);
+    c.fillRect(150, base, 42, 80); c.fillRect(888, base, 42, 80);
+  }
+  function leaf(c, x, y, s, rot, col) {
+    c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = col;
+    c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s * 0.5, -s * 0.5, s, 0); c.quadraticCurveTo(s * 0.5, s * 0.5, 0, 0); c.fill();
+    c.strokeStyle = "rgba(0,0,0,.15)"; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(s, 0); c.stroke();
+    c.restore();
+  }
+  function rays(c, cx, cy, col) {
+    c.save(); c.translate(cx, cy); c.globalAlpha = 0.14; c.fillStyle = col;
+    for (var i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(-14, 0); c.lineTo(14, 0); c.lineTo(0, -520); c.closePath(); c.fill(); }
+    c.restore();
+  }
+  function ornament(c, cx, cy, wd, col) {
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(cx - wd, cy); c.lineTo(cx - 14, cy); c.moveTo(cx + 14, cy); c.lineTo(cx + wd, cy); c.stroke();
+    c.save(); c.translate(cx, cy); c.rotate(Math.PI / 4); c.fillRect(-7, -7, 14, 14); c.restore();
+  }
+
+  function drawScene(c, th) {
+    var bg = c.createLinearGradient(0, 0, 0, Hh);
+    bg.addColorStop(0, th.g[0]); bg.addColorStop(0.5, th.g[1]); bg.addColorStop(1, th.g[2]);
+    c.fillStyle = bg; c.fillRect(0, 0, W, Hh);
+    // توهّج
+    var gl = c.createRadialGradient(W / 2, Hh - 250, 40, W / 2, Hh - 250, 580);
+    gl.addColorStop(0, hexA(th.glow, 0.28)); gl.addColorStop(1, hexA(th.glow, 0));
+    c.fillStyle = gl; c.fillRect(0, 0, W, Hh);
+
+    var dark = "rgba(4,18,13,.72)";
+    switch (th.scene) {
+      case "fast":
+        stars(c, th.accent); crescent(c, 880, 180, 50, th.accent);
+        mosqueRow(c, dark, false); lantern(c, 190, 300, 46, th.accent, th.glow); lantern(c, 900, 360, 40, th.accent, th.glow);
+        break;
+      case "mosque":
+        stars(c, "rgba(233,196,106,.6)"); crescent(c, 150, 170, 44, th.accent);
+        mosqueRow(c, dark, true);
+        break;
+      case "eid":
+        stars(c, th.accent);
+        // سلسلة فوانيس زينة فوق
+        for (var i = 0; i < 6; i++) lantern(c, 120 + i * 168, 150 + (i % 2) * 36, 34, th.accent, th.glow);
+        mosqueRow(c, dark, false);
+        break;
+      case "leaf":
+        var lc = hexA(th.accent, 0.5);
+        leaf(c, 70, 150, 120, 0.5, lc); leaf(c, 1010, 200, 120, Math.PI - 0.5, lc);
+        leaf(c, 90, 1180, 130, -0.6, lc); leaf(c, 990, 1150, 130, Math.PI + 0.6, lc);
+        star(c, 520, 120, 2, th.accent);
+        break;
+      case "light":
+        rays(c, W / 2, -60, th.glow); stars(c, "rgba(233,196,106,.5)"); crescent(c, 885, 175, 46, th.accent);
+        break;
+      default: // stars
+        stars(c, th.accent); crescent(c, 880, 180, 50, th.accent);
+    }
+  }
+
+  function hexA(hex, a) {
+    hex = hex.replace("#", "");
+    var r = parseInt(hex.substr(0, 2), 16), g = parseInt(hex.substr(2, 2), 16), b = parseInt(hex.substr(4, 2), 16);
+    return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+  }
+
+  function draw(c, data, assets) {
+    assets = assets || {};
+    var th = THEMES[themeFor(data)];
+    c.clearRect(0, 0, W, Hh);
+    drawScene(c, th);
+
+    // لوحة شبه شفافة
+    var px = 86, pw = W - 172, py = 318, ph = 660;
+    RR(c, px, py, pw, ph, 42); c.fillStyle = "rgba(0,0,0,.28)"; c.fill();
+    c.strokeStyle = hexA("#b8912a", 0.55); c.lineWidth = 2; c.stroke();
+
+    var cy = py + 118;
+    // عنوان الموضوع
+    if (data.topic) {
+      c.fillStyle = th.accent; c.textAlign = "center"; c.direction = "rtl"; c.font = "700 58px Amiri";
+      var tp = data.topic; while (c.measureText(tp).width > pw - 120 && tp.length > 6) tp = tp.slice(0, -2);
+      c.fillText(tp, W / 2, cy);
+      ornament(c, W / 2, cy + 36, 100, "#b8912a");
+      cy += 118;
+    }
+
+    var bodyMax = py + ph - 150 - cy;
+    if (data.type === "آية") {
+      var fv = fitLines(c, "﴿ " + data.main + " ﴾", pw - 110, bodyMax, 64, 34, 1.5);
+      var e = block(c, fv.lines, fv.size, cy + fv.size, "#fbf7ea", 1.5, true);
+      if (data.ref) { c.fillStyle = th.accent; c.font = "700 40px Amiri"; c.fillText("[" + data.ref + "]", W / 2, e + 18); e += 58; }
+      if (data.reminder) { var rl = wrap(c, data.reminder, "400 32px Amiri", pw - 140); block(c, rl, 32, e + 46, "#cdd8d2", 1.4, false); }
+    } else if (data.type === "حديث") {
+      var fh = fitLines(c, "« " + data.main + " »", pw - 110, bodyMax, 60, 32, 1.5);
+      var e2 = block(c, fh.lines, fh.size, cy + fh.size, "#fbf7ea", 1.5, true);
+      var src = data.source || ""; if (data.grade) src += (src ? " — " : "") + data.grade;
+      if (src) { c.fillStyle = th.accent; c.font = "700 34px Amiri"; c.fillText(src, W / 2, e2 + 20); }
+    } else { // ذكر / تهنئة
+      var fd = fitLines(c, data.main, pw - 120, bodyMax, 56, 30, 1.5);
+      var e3 = block(c, fd.lines, fd.size, cy + fd.size, "#fbf7ea", 1.5, true);
+      if (data.cat) { c.fillStyle = "#cdd8d2"; c.font = "400 32px Amiri"; c.fillText("(" + data.cat + ")", W / 2, e3 + 18); }
+    }
+
+    // براند تحت اللوحة
+    var by = py + ph + 44;
+    if (assets.logo) { var lg = tintLogo(assets.logo, 66, th.accent); c.globalAlpha = 0.95; c.drawImage(lg, (W - lg.width) / 2, by); c.globalAlpha = 1; }
+    c.fillStyle = th.accent; c.textAlign = "center"; c.direction = "rtl"; c.font = "700 34px Amiri";
+    c.fillText(data.brand || "أوبة رفيق المسلم", W / 2, by + 108);
+    c.fillStyle = "rgba(246,242,230,.65)"; c.font = "400 28px Amiri";
+    c.fillText(data.handle || "awbah.notes", W / 2, by + 152);
+
+    // إطار ذهبي خفيف
+    c.strokeStyle = hexA("#b8912a", 0.5); c.lineWidth = 3; c.strokeRect(24, 24, W - 48, Hh - 48);
+  }
+
+  root.AwbahCard = { draw: draw, themeFor: themeFor, THEMES: THEMES, W: W, H: Hh };
+})(typeof window !== "undefined" ? window : this);
