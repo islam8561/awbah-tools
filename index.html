@@ -855,6 +855,13 @@ const AWB=(()=>{
   const hs=await load('hisn.json'),c=hs.find(x=>x.id===catId),it=c.z[((idx%c.z.length)+c.z.length)%c.z.length];
   return {type:'ذكر',style:'Z',ctype:'dua',banner,main:it.t.trim(),src:'حصن المسلم — '+c.n,grade:''};
  }
+ // صيام الاثنين والخميس: من قسم «الصيام» (hadith/62.json) — نفس MONTHU في content.py بتاع البوت
+ const MONTHU=[[35,null],[67,'رواه الترمذي']];
+ async function monthu(seed,banner){
+  const [i,src]=MONTHU[seed%MONTHU.length],S=await fetch('hadith/62.json').then(r=>r.json()),h=S.items[i];
+  let t=h.t.trim();if(src)t=t.split(' وفي رواية')[0].trim();
+  return {type:'حديث',style:'Z',ctype:'hadith',banner,main:t,src:src||h.a||'',grade:h.g||''};
+ }
  async function general(seed,banner){
   const m=seed%3;
   if(m===0){const r=pick(FAMOUS,seed);return verse(r[0],r[1],banner);}
@@ -874,7 +881,7 @@ const AWB=(()=>{
   if(k==='muharram')return general(seed,'🌙 شهر الله المحرّم — من السُّنّة الإكثار من الصيام فيه');
   if(k==='ashr_dhulhijja')return general(seed,'🕋 من عشر ذي الحجّة — أكثِر من العمل الصالح والذكر');
   if(k==='eid_adha'||k==='eid_fitr')return {type:'تهنئة',style:'Z',ctype:'',banner:o.title,main:'تقبّل الله منّا ومنكم صالح الأعمال، وكلّ عام وأنتم إلى الله أقرب.',src:'',grade:''};
-  if(k==='fast_mon_thu')return general(seed,'🌿 '+o.title+' — من السُّنّة صيامه تطوّعًا');
+  if(k==='fast_mon_thu')return monthu(seed,'🌿 '+o.title+' — من السُّنّة صيامه تطوّعًا');
   if(k==='fast_white')return general(seed,'🌙 الأيام البيض — من السُّنّة صيام ثلاثة أيام من كل شهر');
   return general(seed,null);
  }
