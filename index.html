@@ -749,12 +749,12 @@ $('pBid').addEventListener('click',()=>{let d=today();for(let i=0;i<40&&!(hij(d)
 const nextDow=w=>{const d=today();for(let i=0;i<8;i++){const x=addD(d,i);if(x.getDay()===w)return x}return d};
  const pDay=(w,name,hl)=>fillPreset({title:'لا تنسَ صيام '+name,intro:'مواعيد هذا الأسبوع',rows:`${dayName(nextDow(w))} | ${hij(nextDow(w)).d} ${hMonth(nextDow(w))} | الموافق ${greg(nextDow(w))}`,main:'قال رسول الله ﷺ:\n«تُعرَضُ الأعمالُ يومَ الاثنينِ والخميسِ، فأُحِبُّ أن يُعرَضَ عملي وأنا صائمٌ»',src:'رواه الترمذي',hl});
  $('pMon').addEventListener('click',()=>pDay(1,'الاثنين','الاثنين'));
-// أيام الصيام تلقائي: الاثنين والخميس، الأيام البيض، تاسوعاء وعاشوراء، العشر من ذي الحجة وعرفة.
+// أيام الصيام تلقائي: الاثنين والخميس، الأيام البيض، تاسوعاء وعاشوراء واليوم اللي بعده (قرار إسلام)، العشر من ذي الحجة وعرفة.
 // ممنوع: رمضان (فرض، مش تطوع)، أول شوال (العيد)، ومن ١٠ لـ١٣ ذي الحجة (العيد والتشريق)
 function fastWhy(x){const h=hij(x),w=x.getDay(),r=[];
  if(h.m===9||(h.m===10&&h.d===1)||(h.m===12&&h.d>=10&&h.d<=13))return null;
  if(h.m===12&&h.d===9)r.push('يوم عرفة');else if(h.m===12&&h.d<=8)r.push('من العشر الأوائل');
- if(h.m===1&&h.d===9)r.push('تاسوعاء');if(h.m===1&&h.d===10)r.push('عاشوراء');
+ if(h.m===1&&h.d===9)r.push('تاسوعاء');if(h.m===1&&h.d===10)r.push('عاشوراء');if(h.m===1&&h.d===11)r.push('يوم بعد عاشوراء');
  if(h.d>=13&&h.d<=15)r.push(['أول','ثاني','ثالث'][h.d-13]+' الأيام البيض');
  if(w===1)r.push('سنة الاثنين');if(w===4)r.push('سنة الخميس');
  return r.length?r.join(' + '):null}
