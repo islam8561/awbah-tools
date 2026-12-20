@@ -1,41 +1,55 @@
 {
-  "_شرح": "ده ملف برومبت صور أوبة. عدّله من GitHub بالقلم ✎ واحفظ. style = شكل كل الصور (الألوان والإحساس). themes = مشهد كل موضوع، وكل موضوع فيه كذا مشهد بيتبدّلوا. اكتب بالإنجليزي. الأشخاص مسموحين بس من ورا أو ظلّ أو من بعيد (من غير وجه)، واكتب عددهم صراحة (one man / no people)، وكل حاجة مرة واحدة. حط الحاجات والناس على اليمين أو الشمال: النص في النص، واللوجو تحت في النص. reflect = مشهد التأمّل والحزن (الصبر، الموت، التوبة، الآخرة). متكتبش أي نص جوّه الصورة.",
-  "style": "cinematic soft painterly illustration, warm golden light, calm and peaceful Islamic atmosphere, deep green and gold color palette, gentle depth of field, high detail",
+  "_شرح": "ده ملف برومبت صور أوبة. عدّله من GitHub بالقلم ✎ واحفظ. style = شكل كل الصور (الألوان والإحساس). themes = مشهد كل موضوع، وكل موضوع فيه كذا مشهد بيتبدّلوا. اكتب بالإنجليزي. كل مشهد ليه معنى (نور، طريق، باب، مطر، زرع…) مش مجرد ديكور. الأشخاص مسموحين رجالة وستات وأطفال، والستات دايمًا بحجاب وعباية واسعة، ومن غير وجه (من ورا، أو جنب والوش مستخبي، أو ظلّ، أو من بعيد). نوّع بين راجل وست وعيلة. اكتب عددهم صراحة (one woman / no people)، وكل حاجة مرة واحدة. حط الحاجات والناس على اليمين أو الشمال: النص في النص، واللوجو تحت في النص. reflect = مشهد التأمّل والحزن (الصبر، الموت، التوبة، الآخرة). متكتبش أي نص جوّه الصورة.",
+  "style": "cinematic soft painterly illustration with symbolic meaning, warm golden light against deep shadows, calm and spiritual Islamic atmosphere, deep green and gold color palette, gentle depth of field, emotional storytelling, high detail",
   "themes": {
     "fast": [
-      "a calm prayer room at golden hour with arched windows, one empty prayer rug on the floor at the left side, one brass lantern and one small bowl of dates at the right side, no people",
-      "one man seen from behind sitting at the far left edge of a quiet rooftop at dusk, looking up at a thin crescent moon, one lantern beside him",
-      "one glass of water, one bowl of dates and one glowing lantern on the right end of a wooden table by an arched window at sunset, a mosque silhouette far away outside, no people"
+      "one woman in a loose abaya and hijab seen from behind at the left side of a warm kitchen at sunset, setting one bowl of dates and one glass of water on a low table, the window behind her glowing with the last orange light, mood of patient waiting rewarded",
+      "one man seen from behind sitting at the far left edge of a quiet rooftop at dusk, hands raised in supplication toward a thin crescent moon, one lantern beside him, the city below starting to light up, mood of hope and closeness to God",
+      "a mother in hijab and her small daughter seen from behind at the right side, sitting together by an arched window before dawn, one small lamp between them and the first blue light of Fajr on the horizon, mood of a family keeping the fast together",
+      "one glass of water, one bowl of dates and one glowing lantern on the right end of a wooden table by an arched window at sunset, a mosque silhouette far away outside, the sky changing from gold to deep green, no people",
+      "a dry cracked path in the desert at the left side that turns into a green oasis with one palm tree and clear water at the right side under evening light, symbol of thirst turning into reward, no people"
     ],
     "mosque": [
-      "the inside of a grand mosque with soft light rays coming through high windows, green carpet with geometric patterns, no people",
-      "one man seen from behind sitting alone at the right side of a large mosque, reading a Quran on a wooden stand, soft green light, lots of empty space",
-      "a peaceful mosque courtyard at sunrise with arches, a few worshippers seen from behind walking far away at the left side toward the prayer hall"
+      "the inside of a grand mosque with soft light rays coming through high windows onto rows of green carpet, the light falling on one empty prayer place at the right side as if inviting someone in, no people",
+      "one man seen from behind sitting alone at the right side of a large mosque, reading a Quran on a wooden stand, a beam of light resting on his shoulders, lots of empty space, mood of peace after a long day",
+      "the women's prayer area of a calm mosque with a carved wooden screen, two women in white prayer garments seen from behind praying side by side at the left side, soft morning light",
+      "a peaceful mosque courtyard at sunrise with arches, a father and his young son seen from behind walking hand in hand at the left side toward the open prayer hall door, warm light pouring out of it",
+      "an old wooden mosque door slightly open at the right side of a quiet stone alley at Fajr, golden light spilling out onto the wet ground, mood of being called back, no people"
     ],
     "eid": [
-      "festive golden lanterns hanging along the top of a mosque courtyard at night, warm joyful light, no people",
-      "a beautiful mosque at sunrise decorated with string lights, small families seen from behind far away walking to prayer at the sides",
-      "one table with traditional sweets and dates at the right side under glowing lanterns, celebratory warm mood, no people"
+      "festive golden lanterns hanging along the top of a mosque courtyard at sunrise, warm joyful light, no people",
+      "a family seen from behind at the left side walking to the Eid prayer at sunrise, a father, a mother in a light colored abaya and hijab, and two small children holding balloons, the mosque far away decorated with lights",
+      "one table with traditional Eid sweets and dates at the right side under glowing lanterns, one small wrapped gift beside them, celebratory warm mood, no people",
+      "a grandmother in hijab seen from behind at the right side sitting on a balcony, two grandchildren running toward her with open arms, morning light and string lights, mood of family joy and kinship",
+      "a narrow old street at sunrise decorated with lanterns and colored fabric, children seen far away from behind at the left side carrying small gifts to a neighbor's door, mood of sharing and kindness"
     ],
     "dhikr": [
       "one string of prayer beads resting on an open book at the right side next to a window with green plants and soft morning light, no people",
-      "a calm garden at dawn with dew on green leaves and one small fountain at the left side, peaceful, no people",
-      "one person seen from behind sitting on a single prayer rug at the left side by a large window, morning light, plants around"
+      "one woman in a soft colored hijab seen from the side with her face hidden by the hijab, sitting at the left side by a window in the morning, holding prayer beads, steam rising from one cup of tea beside her, mood of a calm heart",
+      "a calm garden at dawn with dew on green leaves and one small fountain at the left side, the water flowing endlessly as a symbol of continuous remembrance, no people",
+      "one man seen from behind sitting on a single prayer rug at the left side by a large window after Fajr, the sun rising and filling the room with gold light, plants around",
+      "one young tree at the right side growing strong in light while a storm passes in the dark sky behind it, its roots deep in green earth, symbol of a heart made firm by remembrance, no people"
     ],
     "verse": [
-      "one open Quran on a wooden stand at the right side with soft light rays falling on it, dark green background, no people",
-      "one person in silhouette reading under a single warm lamp at the left side of a dark quiet room, deep green shadows",
-      "the night sky full of stars over a quiet desert with a crescent moon, divine calm light, no people"
+      "one open Quran on a wooden stand at the right side with soft light rays falling on its pages, dark green background, dust glowing in the light, no people",
+      "one woman in hijab seen from behind reading the Quran under a single warm lamp at the left side of a dark quiet room, the light around her spreading softly into the darkness",
+      "the night sky full of stars over a quiet desert with a crescent moon, one lone tent at the left side with a small fire, mood of reflecting on the signs of creation",
+      "one man seen from behind standing at the right side on a cliff over a wide calm sea at sunrise, the light breaking through clouds onto the water, mood of awe at the greatness of the Creator",
+      "a child seen from behind at the left side sitting cross-legged beside an elderly man, both reading from one Quran on a low wooden stand in a sunlit courtyard, mood of knowledge passed down"
     ],
     "night": [
-      "one lantern glowing on an old wall at the left side at night, deep green and blue shadows, no people",
-      "a quiet street of an old city at night with warm window lights and one mosque minaret at the right side, no people",
-      "one man seen from behind standing at an open door at the right side with bright warm light coming through, contemplative mood"
+      "one lantern glowing on an old wall at the left side at night, deep green and blue shadows, one moth circling the light, no people",
+      "a quiet street of an old city at night with warm window lights and one mosque minaret at the right side under a full moon, no people",
+      "one woman in hijab seen from behind standing in prayer at the right side of a dark room in the last third of the night, one small lamp and a window full of stars, mood of a secret conversation with God",
+      "one man seen from behind standing at an open door at the right side with bright warm light coming through from outside into a dark room, contemplative mood of hope",
+      "a sleeping city at night seen from a high window, one window far away at the left side still glowing with a person praying in silhouette inside, mood of those awake for the night prayer"
     ],
     "reflect": [
-      "one man seen from behind sitting alone on a hill at the left side at dusk, head slightly lowered, looking at a vast empty valley under a grey cloudy sky with soft rain, sorrowful but hopeful mood",
-      "one person in silhouette standing by a rainy window at the right side at night, one small candle on the windowsill, quiet sorrowful mood, soft blue and green tones",
-      "a lonely path through a misty field at dawn leading toward a distant warm light, one small figure seen from behind walking far away at the left side, mood of grief turning into hope"
+      "one man seen from behind sitting alone on a hill at the left side at dusk, head slightly lowered, looking at a vast empty valley under a grey cloudy sky with soft rain, one ray of sunlight breaking through, sorrowful but hopeful mood",
+      "one woman in hijab seen from behind standing by a rainy window at the right side at night, one small candle on the windowsill, raindrops running down the glass, quiet sorrowful mood with a warm light of hope",
+      "a lonely path through a misty field at dawn leading toward a distant warm light, one small figure seen from behind walking far away at the left side, mood of grief turning into hope",
+      "a mother in hijab seen from behind at the right side holding her small child close in an old courtyard under heavy clouds, the first rays of sun touching them, mood of patience and mercy",
+      "one old tree with fallen autumn leaves at the left side of a quiet graveyard at sunset, the sky glowing gold behind it, one small green sprout at its base, mood of remembering death and hoping for the hereafter, no people"
     ]
   }
 }
