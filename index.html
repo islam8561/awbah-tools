@@ -96,10 +96,10 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <div id="dBox" hidden style="display:grid;gap:10px">
 <div style="font-weight:600;font-size:14px">قوالب جاهزة <small>بتملا كل الحقول، وراجع التواريخ مع إعلان دار الإفتاء</small></div>
 <div class="row"><button class="btn" id="pBid" type="button">الأيام البيض الجاية</button><button class="btn ghost" id="pMon" type="button">الاثنين</button><button class="btn ghost" id="pThu" type="button">الخميس</button></div>
-<label>مكان الصورة
-<select id="imgpos"><option value="bottom">مشهد تحت النص (زي التمر والمية)</option><option value="side">جنب العنوان</option></select></label>
-<label>صفوف الجدول <small>كل سطر صف، وافصل الخانات بعلامة |</small><textarea id="rows" style="min-height:110px"></textarea></label>
+
+
 </div>
+<div id="rowsBox" style="display:grid;gap:10px"><label>صفوف الجدول <small>كل سطر صف، وافصل الخانات بعلامة | — مثال: الخميس | ١٣ رجب | ١ يناير</small><textarea id="rows" style="min-height:110px"></textarea></label></div>
 <div id="fBox" hidden style="display:none;gap:10px">
 <small>«تصميم حر»: اسحب أي نص على المعاينة بإصبعك أو الماوس لتحريكه، أو عدّله من القوائم تحت. اللوحة والزخرفة والخلفية من «إعدادات التصميم».</small>
 <div id="blocksUI" style="display:grid;gap:10px"></div>
@@ -139,6 +139,8 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospac
 <label>صورة الخلفية / الرسمة <small>اختياري — اعملها بالبرومبت تحت من غير كتابة</small>
 <input type="file" id="file" accept="image/*"></label>
 <div class="row"><button class="btn ghost" id="clear" type="button">شيل الصورة</button></div>
+<label id="imgposL">مكان الصورة <small>«مدموجة» = الصورة تملا الكارت والكلام فوقها على لوحة شبه شفافة</small>
+<select id="imgpos"><option value="blend">خلفية كاملة مدموجة (زي بطاقة أوبة)</option><option value="bottom">مشهد تحت النص (زي التمر والمية)</option><option value="side">جنب العنوان</option></select></label>
 <details>
 <summary>برومبت الخلفية لهذا الستايل</summary>
 <p style="margin:6px 0;font-size:14px;color:var(--mute)">بدّل الكلمة اللي بين الأقواس بموضوع المنشور، وحطه في Nano Banana أو GPT Image.</p>
@@ -226,7 +228,7 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 let W=1080;
 let style='A',img=null;
-const defaults={title:'لا تنسَ صيام يوم الخميس',intro:'عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال:',main:'«تُعرَضُ الأعمالُ يومَ الاثنينِ والخميسِ، فأُحِبُّ أن يُعرَضَ عملي وأنا صائمٌ»',src:'رواه الترمذي',hl:'الاثنين, والخميس',rows:'',imgpos:'bottom',qtheme:'paper',ctype:'',grade:'',badgeOn:'1',palette:'auto',ornament:'auto',fontH:'Cairo',fontB:'Amiri',logoMode:'auto',handle:'@awbah_notes',blocks:''};
+const defaults={title:'لا تنسَ صيام يوم الخميس',intro:'عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال:',main:'«تُعرَضُ الأعمالُ يومَ الاثنينِ والخميسِ، فأُحِبُّ أن يُعرَضَ عملي وأنا صائمٌ»',src:'رواه الترمذي',hl:'الاثنين, والخميس',rows:'',imgpos:'blend',qtheme:'paper',ctype:'',grade:'',badgeOn:'1',palette:'auto',ornament:'auto',fontH:'Cairo',fontB:'Amiri',logoMode:'auto',handle:'@awbah_notes',blocks:''};
 const fields=['title','intro','main','src','hl','rows','imgpos','qtheme','ctype','grade','badgeOn','palette','ornament','fontH','fontB','logoMode','handle','blocks','zTheme'];
 let saved={};try{saved=JSON.parse(localStorage.getItem('awbah-tpl')||'{}')}catch(e){}
 fields.forEach(f=>$(f).value=saved[f]??defaults[f]);
@@ -242,6 +244,13 @@ const strip=s=>s.replace(/[ً-ْٰـ«»"“”'،؛.,:!؟?()]/g,'');
 const fam=f=>f[0]==='!'?f.slice(1):f==='Cairo'?($('fontH').value||'Cairo'):f==='Amiri'?($('fontB').value||'Amiri'):f;
 const F=(w,s,f)=>`${w} ${s}px "${fam(f)}",serif`;
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+// الصورة كخلفية كاملة مدموجة زي بطاقة أوبة: الصورة تملا الكارت + تظليل بلون القالب + لوحة شبه شفافة بإطار ذهبي
+const blendOn=()=>!!(img&&$('imgpos').value==='blend');
+function blendPaint(base,light,H){cover(img,0,0,W,H);
+ const a=light?[.34,.14,.42]:[.55,.25,.72],g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,rgba6(base,a[0]));g.addColorStop(.5,rgba6(base,a[1]));g.addColorStop(1,rgba6(base,a[2]));ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const m=Math.round(Math.min(W,H)*.045);rr(m,m,W-2*m,H-2*m,Math.round(Math.min(W,H)*.038));ctx.fillStyle=rgba6(base,light?.8:.6);ctx.fill();
+ ctx.strokeStyle=light?'rgba(150,115,45,.5)':'rgba(212,178,106,.55)';ctx.lineWidth=2;ctx.stroke()}
 function cover(im,x,y,w,h){const s=Math.max(w/im.width,h/im.height),iw=im.width*s,ih=im.height*s;ctx.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih)}
 function wrap(text,font,maxW){ctx.font=font;const out=[];for(const para of text.split('\n')){let line='';const tk=[];for(const w of para.split(/\s+/).filter(Boolean)){if(/^(هـ|ه|م)$/.test(w)&&tk.length)tk[tk.length-1]+='\u00a0'+w;else tk.push(w)}for(const w of tk){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}if(line)out.push(line);const L=out.length;if(L>=2&&out.length-1>=0){const last=out[L-1],prev=out[L-2];if(last.split(' ').length===1&&prev.split(' ').length>2){const pw=prev.split(' ');const mv=pw.pop();const nl=mv+' '+last;if(ctx.measureText(nl).width<=maxW){out[L-2]=pw.join(' ');out[L-1]=nl}}}}return out}
 function fit(text,weight,fam,maxW,maxH,max,min,lh){let s=max,l;for(;s>=min;s-=2){l=wrap(text,F(weight,s,fam),maxW);if(l.length*s*lh<=maxH)break}return{size:Math.max(s,min),lines:l}}
@@ -278,7 +287,7 @@ function drawA(H){
  const P=palAE(),c1=P?P.bg2:'#8e2d4c',c2=P?P.bg1:'#5a1730',tInk=P?P.ink:'#fff6ea',tHl=P?P.acc:'#e8c98a',accD=P?P.accD:'#6e1f3a',mInk=P?P.inkD:'#6e1f3a',mHl=P?P.accD:'#2f6b4f';
  const g=ctx.createRadialGradient(W*.7,H*.15,50,W*.5,H*.4,H*.9);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  const topH=H*.48;let tx=W/2,tw=W-160;
- if(img){cover(img,0,0,W,H);ctx.fillStyle=P?rgba6(P.bg1,.87):'rgba(90,23,48,.87)';ctx.fillRect(0,0,W,H)}
+ if(blendOn())blendPaint(c2,!!(P&&P.light),H);else if(img){cover(img,0,0,W,H);ctx.fillStyle=P?rgba6(P.bg1,.87):'rgba(90,23,48,.87)';ctx.fillRect(0,0,W,H)}
  ornAE(H,P?(P.light?P.accD:P.acc):'#e8c98a');
  const bf=$('fontB').value==='Amiri'?'Cairo':'Amiri';
  const t=fit(v('title'),900,'Cairo',tw,topH*.62,104,48,1.2);let y=topH*.5-t.lines.length*t.size*1.2/2;rich(t.lines,F(900,t.size,'Cairo'),t.size,tx,y-t.size*.15,1.2,tInk,tHl,'');
@@ -290,22 +299,22 @@ function drawA(H){
 function drawB(H){
  const P=palAE(),accD=P?P.accD:'#4f6b70',introC=P?mix6(P.accD,'#ffffff',.28):'#9a5a4c',ink=P?P.inkD:'#33494d',hl=P?mix6(P.accD,'#000000',.12):'#a5574a';
  ctx.fillStyle='#f3efe9';ctx.fillRect(0,0,W,H);
- const sceneH=img?Math.round(H*.3):0;
- if(img){ctx.save();ctx.filter='blur(28px) saturate(.8)';cover(img,-60,-60,W+120,H+120);ctx.restore();ctx.fillStyle='rgba(246,241,233,.8)';ctx.fillRect(0,0,W,H);
+ const sc=img&&!blendOn(),sceneH=sc?Math.round(H*.3):0;
+ if(blendOn())blendPaint('#f3efe9',true,H);else if(sc){ctx.save();ctx.filter='blur(28px) saturate(.8)';cover(img,-60,-60,W+120,H+120);ctx.restore();ctx.fillStyle='rgba(246,241,233,.8)';ctx.fillRect(0,0,W,H);
   ctx.save();ctx.globalAlpha=.95;ctx.drawImage(feather(W-112,sceneH,'bottom','rgba(246,241,233,.55)'),56,H-56-sceneH);ctx.restore()}
  else{ctx.save();ctx.filter='blur(70px)';[['#eab4a8',W*.15,H*.08,520,260],['#c9d4c4',W*.55,H*.5,560,300],['#8fa6ad',W*.95,H*.95,640,360],['#f0cfc6',W*.9,H*.2,300,200]].forEach(([c,x,y,a,b])=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,a,b,-.5,0,7);ctx.fill()});ctx.restore()}
  ornAE(H,accD);
  ctx.strokeStyle=accD;ctx.lineWidth=4;ctx.strokeRect(56,56,W-112,H-112);
- let y=img?262:150;
+ let y=sc?262:150;
  if(v('title')){const t=wrap(v('title'),F(800,64,'Cairo'),W-220);y=rich(t,F(800,64,'Cairo'),64,W/2,y-60,1.35,accD,accD,'')+40}
  if(v('intro')){const il=wrap(v('intro'),F(700,36,'Amiri'),W-240);y=rich(il,F(700,36,'Amiri'),36,W/2,y,1.6,introC,introC,'')+30}
- const bottom=H-(img?sceneH*.92:240)-(v('src')?(img?70:0):0);const m=fit(v('main'),400,'Amiri',W-240,bottom-y,64,30,1.75);const mh=m.lines.length*m.size*1.75;
+ const bottom=H-(sc?sceneH*.92:240)-(v('src')?(sc?70:0):0);const m=fit(v('main'),400,'Amiri',W-240,bottom-y,64,30,1.75);const mh=m.lines.length*m.size*1.75;
  const end=rich(m.lines,F(400,m.size,'Amiri'),m.size,W/2,y+(bottom-y-mh)/2,1.75,ink,hl,'');
- if(v('src'))center(v('src'),F(700,38,'Amiri'),ink,W/2,end+(img?50:70));
- sign(W/2,img?172:H-120,accD,P?rgba6(P.accD,.75):'rgba(79,107,112,.75)',P?P.inkD:'#3f5a5f')}
+ if(v('src'))center(v('src'),F(700,38,'Amiri'),ink,W/2,end+(sc?50:70));
+ sign(W/2,sc?172:H-120,accD,P?rgba6(P.accD,.75):'rgba(79,107,112,.75)',P?P.inkD:'#3f5a5f')}
 function drawC(H){
  const P=palAE(),g1=P?P.bg1:'#0a1650',g2=P?P.bg2:'#2236a0',onT=P&&P.light?P.ink:'#fff',sub=P&&P.light?P.mute:'rgba(255,255,255,.8)',chip=P?rgba6(P.acc,.85):'rgba(139,111,214,.85)',hlC=P?P.acc:'#8b6fd6',div=P&&P.light?'rgba(0,0,0,.25)':'rgba(255,255,255,.35)';
- if(img)cover(img,0,0,W,H);else{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,g1);g.addColorStop(1,g2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+ if(blendOn())blendPaint(g1,!!(P&&P.light),H);else if(img)cover(img,0,0,W,H);else{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,g1);g.addColorStop(1,g2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
  const sh=ctx.createLinearGradient(0,H*.35,0,H);sh.addColorStop(0,P?rgba6(P.bg1,0):'rgba(8,12,50,0)');sh.addColorStop(1,P?rgba6(P.bg1,.85):'rgba(8,12,50,.85)');ctx.fillStyle=sh;ctx.fillRect(0,0,W,H);
  ornAE(H,P?(P.light?P.accD:P.acc):'#e8c98a');
  const mainF=fit(v('main'),700,'Amiri',W-200,H*.24,54,30,1.6);const tl=wrap(v('title'),F(900,92,'Cairo'),W-200);
@@ -332,7 +341,7 @@ function feather(w,h,mode,wash){const c=document.createElement('canvas');c.width
 function drawD(H){
  const P=palAE(),accD=P?P.accD:'#1f6b4a',accDD=P?mix6(P.accD,'#000000',.15):'#1d5c40',accDL=P?mix6(P.accD,'#ffffff',.18):'#2e7d57',inkD=P?P.inkD:'#222';
  const ib=img?imgBg():null,bg=ib&&ib.a>200&&ib.l>.55?ib.css:'#e9e8e4';
- ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ornAE(H,accD);ctx.strokeStyle='rgba(60,60,60,.7)';ctx.lineWidth=3;ctx.strokeRect(36,36,W-72,H-72);
+ if(blendOn())blendPaint('#e9e8e4',true,H);else{ctx.fillStyle=bg;ctx.fillRect(0,0,W,H)}ornAE(H,accD);ctx.strokeStyle='rgba(60,60,60,.7)';ctx.lineWidth=3;ctx.strokeRect(36,36,W-72,H-72);
  const pos=v('imgpos')||'bottom',side=img&&pos==='side',scene=img&&pos==='bottom',sceneH=scene?Math.round(H*.28):0;
  if(scene)ctx.drawImage(feather(W-80,sceneH,'bottom','rgba(233,232,228,.55)'),40,H-40-sceneH);
  const top=78,headH=H*(scene?.25:.31);let tx=W/2,tw=W-200;
@@ -371,7 +380,7 @@ function drawE(H){
   :night?{bg1:'#17332c',bg2:'#0e1f1b',ink:'#efe6d2',acc:'#cfae6a',mute:'rgba(239,230,210,.7)',mark:'rgba(207,174,106,.45)',mono:null}
               :{bg1:'#f7f1e5',bg2:'#ece2d0',ink:'#2c2622',acc:'#8a5a3b',mute:'#7a6a5c',mark:'#f1d48a',mono:'#5b4636'};
  const g=ctx.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,P.bg1);g.addColorStop(1,P.bg2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- if(img){ctx.save();ctx.filter='blur(18px)';cover(img,-40,-40,W+80,H+80);ctx.restore();ctx.fillStyle=rgba6(P.bg1,night?.78:.84);ctx.fillRect(0,0,W,H)}
+ if(blendOn())blendPaint(P.bg1,!night,H);else if(img){ctx.save();ctx.filter='blur(18px)';cover(img,-40,-40,W+80,H+80);ctx.restore();ctx.fillStyle=rgba6(P.bg1,night?.78:.84);ctx.fillRect(0,0,W,H)}
  ornAE(H,pa?(pa.light?pa.accD:pa.acc):P.acc);
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;ctx.fillStyle=night?'rgba(255,255,255,.035)':'rgba(90,60,30,.05)';
  for(let k=0;k<2600;k++){ctx.fillRect(rnd()*W,rnd()*H,1.6,1.6)}
@@ -426,7 +435,7 @@ function area(kind,H){const wide=W>H;
  if(kind==='frame')return{top:wide?110:130,bot:H-(wide?110:200),m:wide?150:120};
  if(kind==='star'||kind==='moon')return{top:wide?190:230,bot:H-(wide?110:190),m:wide?150:120};
  return{top:wide?90:120,bot:H-(wide?110:190),m:wide?150:110}}
-function bgPaint(P,H){const g=ctx.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,P.bg1);g.addColorStop(1,P.bg2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+function bgPaint(P,H){if(blendOn()){blendPaint(P.bg1,P.light,H);return}const g=ctx.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,P.bg1);g.addColorStop(1,P.bg2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  if(img){cover(img,0,0,W,H);ctx.fillStyle=P.light?'rgba(247,241,229,.8)':'rgba(8,12,30,.66)';ctx.fillRect(0,0,W,H)}
  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;ctx.fillStyle=P.light?'rgba(90,60,30,.05)':'rgba(255,255,255,.035)';for(let k=0;k<2000;k++)ctx.fillRect(rnd()*W,rnd()*H,1.6,1.6);
  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,P.light?'rgba(120,90,50,.12)':'rgba(0,0,0,.35)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}
@@ -462,7 +471,7 @@ function sprig(x,y,ang,len,c1,c2){ctx.save();ctx.translate(x,y);ctx.rotate(ang);
 function drawK(H){
  const P=palAE(),ink=P?P.inkD:'#2a2521',mut=P?(P.light?P.mute:rgba6(P.ink,.65)):'#6d6255',c1=P?P.accD:'#5a7a4a',c2=P?mix6(P.accD,'#7a4a52',.55):'#7a4a52';
  const g=ctx.createLinearGradient(0,0,W*.3,H);g.addColorStop(0,'#f8f3e9');g.addColorStop(1,'#efe7d6');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- if(img){cover(img,0,0,W,H);ctx.fillStyle='rgba(248,243,233,.86)';ctx.fillRect(0,0,W,H)}
+ if(blendOn())blendPaint('#f8f3e9',true,H);else if(img){cover(img,0,0,W,H);ctx.fillStyle='rgba(248,243,233,.86)';ctx.fillRect(0,0,W,H)}
  let seed=13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;ctx.fillStyle='rgba(120,95,60,.05)';for(let k=0;k<1600;k++)ctx.fillRect(rnd()*W,rnd()*H,1.5,1.5);
  const L=Math.min(W,H);
  sprig(W-L*.05,L*.03,3.45,L*.36,c1,c2);
@@ -536,6 +545,7 @@ function awbCardData(){
  }else if(type==='حديث'){d.main=mainF;d.source=srcF;d.grade=$('grade').value;}
  else{d.main=mainF;const c=srcF.replace('حصن المسلم — ','').trim();if(c)d.cat=c;}
  const rem=$('intro').value.trim();if(rem)d.reminder=rem;
+ const rw=$('rows').value.trim();if(rw)d.rows=rw;
  return d;
 }
 function drawNow(){const sz=$('size').value;let w=1080,H=+sz;sizeNote='';
@@ -723,7 +733,7 @@ let url=null;
 function render(){
  const H=drawNow();
  $('fBox').style.display=style==='F'?'grid':'none';$('out').style.touchAction=style==='F'?'none':'';$('msg').textContent=sizeNote||$('msg').textContent;
- $('zBox').hidden=style!=='Z';$('zBox').style.display=style==='Z'?'grid':'none';$('eBox').hidden=style!=='E';$('eBox').style.display=style==='E'?'grid':'none';$('dBox').hidden=style!=='D';$('dBox').style.display=style==='D'?'grid':'none';
+ $('zBox').hidden=style!=='Z';$('zBox').style.display=style==='Z'?'grid':'none';$('eBox').hidden=style!=='E';$('eBox').style.display=style==='E'?'grid':'none';$('dBox').hidden=style!=='D';$('dBox').style.display=style==='D'?'grid':'none';$('rowsBox').style.display=(style==='D'||style==='Z')?'grid':'none';$('imgposL').style.display=style==='Z'||style==='P'?'none':'';
  cv.toBlob(b=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('out').src=url;$('out').dataset.blob='1';lastBlob=b},'image/png');
  $('prompt').textContent=prompts[style];
  document.querySelectorAll('#styles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===style));

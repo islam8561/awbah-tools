@@ -194,6 +194,25 @@
     c.fillStyle = g; c.fillRect(0, 0, W, Hh);
   }
 
+  // صفوف الجدول: أول خانة ذهبي (اليوم)، والباقي شفاف بحدود ذهبية
+  function drawTable(c, tbl, x0, w, y, rh, g, accent) {
+    for (var r = 0; r < tbl.length; r++) {
+      var row = tbl[r], n = row.length, x = x0 + w;
+      for (var i = 0; i < n; i++) {
+        var cw = (n === 1 ? w : i === 0 ? w * 0.28 : w * 0.72 / (n - 1)) - (i < n - 1 ? g : 0);
+        RR(c, x - cw, y, cw, rh, rh * 0.24);
+        c.fillStyle = i === 0 ? hexA("#b8912a", 0.9) : "rgba(255,255,255,.10)"; c.fill();
+        if (i) { c.strokeStyle = hexA("#b8912a", 0.5); c.lineWidth = 2; c.stroke(); }
+        var fs = Math.round(rh * 0.5); c.font = "700 " + fs + "px Amiri";
+        while (c.measureText(row[i]).width > cw - 24 && fs > 16) { fs -= 2; c.font = "700 " + fs + "px Amiri"; }
+        c.fillStyle = i === 0 ? "#10241c" : "#fbf7ea"; c.textAlign = "center"; c.direction = "rtl"; c.textBaseline = "middle";
+        c.fillText(row[i], x - cw / 2, y + rh / 2 + 2); c.textBaseline = "alphabetic";
+        x -= cw + g;
+      }
+      y += rh + g;
+    }
+  }
+
   function draw(c, data, assets) {
     assets = assets || {};
     // أي رقم إنجليزي في نص الكارت يتحوّل لعربي (٠١٢٣…) — زي قاعدة تطبيق أوبة
@@ -207,7 +226,9 @@
     if (photo) drawPhoto(c, photo, th); else drawScene(c, th);
 
     // لوحة شبه شفافة (أغمق شوية فوق الصورة عشان النص يتقري)
-    var px = 86, pw = W - 172, py = 318, ph = 660;
+    // لو فيه جدول مواعيد اللوحة بتطول لفوق عشان الكلام ما يصغرش
+    var hasTbl = /\S/.test(String(data.rows || ""));
+    var px = 86, pw = W - 172, py = hasTbl ? 236 : 318, ph = hasTbl ? 760 : 660;
     RR(c, px, py, pw, ph, 42); c.fillStyle = photo ? "rgba(4,22,16,.55)" : "rgba(0,0,0,.28)"; c.fill();
     c.strokeStyle = hexA("#b8912a", 0.55); c.lineWidth = 2; c.stroke();
 
@@ -239,17 +260,23 @@
     var extraH = 0;
     for (var k = 0; k < extra.length; k++) extraH += extra[k][4] + wrap(c, extra[k][0], extra[k][1], txtW - 30).length * extra[k][2] * extra[k][5];
     var mainTxt = data.type === "آية" ? "﴿ " + data.main + " ﴾" : data.type === "حديث" ? (/[«»"]/.test(data.main) || /^\s*(عن|عَنْ|عَنِ|عَن|قال|قَالَ)\s/.test(data.main) ? data.main : "« " + data.main + " »") : data.main;
+    // جدول مواعيد (زي قالب «جدول مواعيد»): كل سطر صف، والخانات بـ |
+    var tbl = String(data.rows || "").split("\n").map(function (r) { return r.split("|").map(function (x) { return x.trim(); }).filter(Boolean); }).filter(function (r) { return r.length; }).slice(0, 6);
+    var TRH = 60, TG = 12, tblH = tbl.length ? tbl.length * (TRH + TG) + 34 : 0;
     var big = data.type === "آية" ? 64 : data.type === "حديث" ? 60 : 56;
-    var fm = fitLines(c, mainTxt, txtW, bodyMax - extraH, big, 30, 1.5);
+    if (tbl.length) rows.push({ table: tbl, h: tblH, gap: 0 });
+    var fm = fitLines(c, mainTxt, txtW, bodyMax - extraH - tblH, big, 30, 1.5);
     rows.push({ lines: fm.lines, size: fm.size, color: "#fbf7ea", gap: 0, lh: 1.5, bold: true });
     for (k = 0; k < extra.length; k++) row.apply(null, extra[k]);
     var total = 0;
-    for (k = 0; k < rows.length; k++) total += rows[k].gap + rows[k].lines.length * rows[k].size * rows[k].lh;
+    for (k = 0; k < rows.length; k++) total += rows[k].gap + (rows[k].table ? rows[k].h : rows[k].lines.length * rows[k].size * rows[k].lh);
     // لو النص طويل جدًا (حديث بكذا رواية + مصدر طويل) نصغّر الكل بنفس النسبة عشان ما يخرجش من اللوحة
     var f = total > bodyMax ? bodyMax / total : 1;
     var y = cy + Math.max(0, (bodyMax - total * f) / 2);
     for (k = 0; k < rows.length; k++) {
-      var R = rows[k], sz = R.size * f; y += R.gap * f;
+      var R = rows[k];
+      if (R.table) { drawTable(c, R.table, px + 50, pw - 100, y, TRH * f, TG * f, th.accent); y += R.h * f; continue; }
+      var sz = R.size * f; y += R.gap * f;
       block(c, R.lines, sz, y + sz * 0.95, R.color, R.lh, R.bold);
       y += R.lines.length * sz * R.lh;
     }
