@@ -199,14 +199,19 @@
     for (var r = 0; r < tbl.length; r++) {
       var row = tbl[r], n = row.length, x = x0 + w;
       for (var i = 0; i < n; i++) {
-        var cw = (n === 1 ? w : i === 0 ? w * 0.28 : w * 0.72 / (n - 1)) - (i < n - 1 ? g : 0);
+        var cw = (n === 1 ? w : n >= 4 ? (i === 0 ? w * 0.19 : i === n - 1 ? w * 0.38 : w * 0.43 / (n - 2)) : i === 0 ? w * 0.28 : w * 0.72 / (n - 1)) - (i < n - 1 ? g : 0);
         RR(c, x - cw, y, cw, rh, rh * 0.24);
         c.fillStyle = i === 0 ? hexA("#b8912a", 0.9) : "rgba(255,255,255,.10)"; c.fill();
         if (i) { c.strokeStyle = hexA("#b8912a", 0.5); c.lineWidth = 2; c.stroke(); }
-        var fs = Math.round(rh * 0.5); c.font = "700 " + fs + "px Amiri";
-        while (c.measureText(row[i]).width > cw - 24 && fs > 16) { fs -= 2; c.font = "700 " + fs + "px Amiri"; }
+        var fs = Math.round(rh * 0.5), tx = row[i], two = null; c.font = "700 " + fs + "px Amiri";
+        // سببين لنفس اليوم («… + …») لو مش داخلين في سطر يتقسموا على سطرين
+        if (tx.indexOf(" + ") > 0 && c.measureText(tx).width > cw - 24) { two = tx.split(" + "); two = [two[0], "+ " + two.slice(1).join(" + ")]; fs = Math.round(rh * 0.42); }
+        var wid = function () { c.font = "700 " + fs + "px Amiri"; return two ? Math.max(c.measureText(two[0]).width, c.measureText(two[1]).width) : c.measureText(tx).width; };
+        while (wid() > cw - 20 && fs > 14) fs -= 2;
         c.fillStyle = i === 0 ? "#10241c" : "#fbf7ea"; c.textAlign = "center"; c.direction = "rtl"; c.textBaseline = "middle";
-        c.fillText(row[i], x - cw / 2, y + rh / 2 + 2); c.textBaseline = "alphabetic";
+        if (two) { c.fillText(two[0], x - cw / 2, y + rh / 2 - fs * 0.48); c.fillText(two[1], x - cw / 2, y + rh / 2 + fs * 0.6); }
+        else c.fillText(tx, x - cw / 2, y + rh / 2 + 2);
+        c.textBaseline = "alphabetic";
         x -= cw + g;
       }
       y += rh + g;
@@ -261,8 +266,8 @@
     for (var k = 0; k < extra.length; k++) extraH += extra[k][4] + wrap(c, extra[k][0], extra[k][1], txtW - 30).length * extra[k][2] * extra[k][5];
     var mainTxt = data.type === "آية" ? "﴿ " + data.main + " ﴾" : data.type === "حديث" ? (/[«»"]/.test(data.main) || /^\s*(عن|عَنْ|عَنِ|عَن|قال|قَالَ)\s/.test(data.main) ? data.main : "« " + data.main + " »") : data.main;
     // جدول مواعيد (زي قالب «جدول مواعيد»): كل سطر صف، والخانات بـ |
-    var tbl = String(data.rows || "").split("\n").map(function (r) { return r.split("|").map(function (x) { return x.trim(); }).filter(Boolean); }).filter(function (r) { return r.length; }).slice(0, 6);
-    var TRH = 60, TG = 12, tblH = tbl.length ? tbl.length * (TRH + TG) + 34 : 0;
+    var tbl = String(data.rows || "").split("\n").map(function (r) { return r.split("|").map(function (x) { return x.trim(); }).filter(Boolean); }).filter(function (r) { return r.length; }).slice(0, 8);
+    var TRH = tbl.length > 4 ? 50 : 60, TG = tbl.length > 4 ? 9 : 12, tblH = tbl.length ? tbl.length * (TRH + TG) + 34 : 0;
     var big = data.type === "آية" ? 64 : data.type === "حديث" ? 60 : 56;
     if (tbl.length) rows.push({ table: tbl, h: tblH, gap: 0 });
     var fm = fitLines(c, mainTxt, txtW, bodyMax - extraH - tblH, big, 30, 1.5);
