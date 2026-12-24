@@ -5,7 +5,7 @@
 <title>محرّر المقتطفات | أوبة</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f0e6;color:#24382e;font:16px system-ui}main{max-width:1080px;margin:auto;padding:22px}a{color:#28594b}h1{margin:12px 0 20px}section{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}form{background:#fffdf7;border:1px solid #dcd3c1;padding:18px;border-radius:12px;display:grid;gap:12px}label{display:grid;gap:5px}input,textarea,select,button{font:inherit;width:100%;padding:8px;color:inherit;border:1px solid #b8b1a2;border-radius:6px;background:white}textarea{min-height:105px;resize:vertical}button{background:#234b40;color:white;cursor:pointer}canvas{width:100%;height:auto;display:block;box-shadow:0 6px 24px #30241820}output{min-height:1.4em}@media(max-width:700px){section{grid-template-columns:1fr}}
-.range-pair{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;align-items:center}.range-pair input[type=number]{direction:ltr;text-align:center}
+.range-pair{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;align-items:center}.range-pair input[inputmode=numeric]{direction:ltr;text-align:center}
 </style>
 <main>
 <a href="./">عودة إلى قوالب أوبة</a>
@@ -45,6 +45,14 @@
 <label>المصدر ورقم الصفحة<input id="sourceText"></label>
 <label>التوقيع<select id="preset"><option value="شيءٌ منّي|@islam8561">شيءٌ منّي</option><option value="أوبة|">أوبة</option><option value="|">بدون توقيع</option></select></label>
 <label>سطر التوقيع الأول<input id="signature" value="شيءٌ منّي"></label>
+<details><summary>موضع التوقيع على الصورة</summary>
+<label>التوقيع الأول أفقيًا (%)<input id="signX" type="range" dir="ltr" min="0" max="100" value="50"></label>
+<label>التوقيع الأول رأسيًا (%)<input id="signY" type="range" dir="ltr" min="0" max="100" value="100"></label>
+<label>علامة ثانية<select id="extraSign"><option value="off">مخفية</option><option value="on">نسخة من التوقيع الأول</option></select></label>
+<div id="extraPosition" hidden>
+<label>العلامة الثانية أفقيًا (%)<input id="extraX" type="range" dir="ltr" min="0" max="100" value="0"></label>
+<label>العلامة الثانية رأسيًا (%)<input id="extraY" type="range" dir="ltr" min="0" max="100" value="12"></label>
+</div></details>
 <label>سطر التوقيع الثاني<input id="handle" value="@islam8561"></label>
 <label>خط النص<select id="font"><option value="serif">نسخي</option><option value="sans-serif">مبسّط</option></select></label>
 <label>حجم النص<input id="size" type="range" min="30" max="58" value="40"></label>
@@ -53,5 +61,5 @@
 <label>فتح ملف تصميم<input id="restore" type="file" accept=".json,application/json"></label>
 <output id="status" role="status"></output></form>
 <canvas id="preview" width="1080" height="1350" aria-label="معاينة التصميم"></canvas></section></main>
-<script src="excerpt.js?v=spread-2"></script>
+<script src="excerpt.js?v=signature-1"></script>
 </html>

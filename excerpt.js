@@ -3,7 +3,7 @@ const field = id => document.getElementById(id);
 const controls = ['titleText','quote','sourceText','signature','handle','font','size'];
 const settings = {
   format:'portrait', focusX:'50', focusY:'0', zoom:'100', blend:'19', fitMode:'auto', composition:'paper', spreadAccent:'', spreadShade:'0', spreadInk:'light',
-  spreadTitleSize:'64', spreadTitleX:'100', spreadTitleY:'16', spreadBodyX:'100', spreadBodyY:'66', spreadWidth:'58'
+  spreadTitleSize:'64', spreadTitleX:'100', spreadTitleY:'16', spreadBodyX:'100', spreadBodyY:'66', spreadWidth:'58', signX:'50', signY:'100', extraSign:'off', extraX:'0', extraY:'12'
 };
 const formats = {
   portrait:[1080,1350], wide:[1840,855], pin:[1000,1500], square:[1080,1080]
@@ -52,31 +52,55 @@ function linesFor(text, width) {
   });
 }
 
+function parseRangeNumber(raw) {
+  const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+  const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
+  const normalized = raw.trim().replace(/[٠-٩۰-۹]/g, digit => {
+    const index = arabicDigits.indexOf(digit);
+    return String(index >= 0 ? index : persianDigits.indexOf(digit));
+  });
+  return /^\d+$/.test(normalized) ? Number(normalized) : null;
+}
+
 const rangePairs = [...field('editor').querySelectorAll('input[type=range]')].map(slider => {
+  const oldLabel = slider.closest('label');
+  const caption = oldLabel.textContent.trim();
+  const group = document.createElement('div');
+  const label = document.createElement('label');
+  label.htmlFor = slider.id;
+  label.textContent = caption;
   const number = document.createElement('input');
-  number.type = 'number';
-  number.min = slider.min;
-  number.max = slider.max;
-  number.step = slider.step || '1';
+  number.type = 'text';
+  number.inputMode = 'numeric';
   number.value = slider.value;
-  number.setAttribute('aria-label', slider.closest('label').textContent.trim() + ' — القيمة');
-  const row = document.createElement('span');
+  number.setAttribute('aria-label', caption + ' — القيمة');
+  const row = document.createElement('div');
   row.className = 'range-pair';
-  slider.replaceWith(row);
-  row.append(slider,number);
+  oldLabel.replaceWith(group);
+  group.append(label, row);
+  row.append(slider, number);
+
   function update(commit) {
-    if (number.value === '' && !commit) return;
-    const value = number.value === '' ? Number(slider.value)
-      : Math.max(Number(slider.min), Math.min(Number(slider.max), Math.round(Number(number.value))));
-    if (commit) number.value = String(value);
-    if (String(value) === slider.value) return;
-    slider.value = String(value);
-    slider.dispatchEvent(new Event('input',{bubbles:true}));
+    const typed = parseRangeNumber(number.value);
+    const min = Number(slider.min);
+    const max = Number(slider.max);
+    if (!commit && (typed === null || typed < min || typed > max)) return;
+    if (typed !== null) {
+      slider.value = String(Math.max(min, Math.min(max, typed)));
+      slider.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    if (commit) number.value = slider.value;
   }
-  number.addEventListener('input', () => update(false));
+  number.addEventListener('input', event => {
+    event.stopPropagation();
+    update(false);
+  });
   number.addEventListener('blur', () => update(true));
   number.addEventListener('keydown', event => {
-    if (event.key === 'Enter') { event.preventDefault(); number.blur(); }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      number.blur();
+    }
   });
   return {slider,number};
 });
@@ -164,6 +188,7 @@ function draw() {
   for (const {slider,number} of rangePairs) {
     if (document.activeElement !== number) number.value = slider.value;
   }
+  field('extraPosition').hidden = field('extraSign').value !== 'on';
   const format = field('format').value;
   const [width, height] = formats[format];
   const wide = format === 'wide';
@@ -303,13 +328,27 @@ function draw() {
   ctx.textAlign = 'center';
   ctx.fillStyle = overlay ? '#fff1cf' : '#21483c';
   ctx.font = 'bold 31px serif';
-  if (signature.trim() === 'أوبة' && awbahMark.naturalWidth) {
-    const markHeight = 54;
-    const markWidth = markHeight * awbahMark.naturalWidth / awbahMark.naturalHeight;
-    const mark = overlay && awbahWhiteMark.naturalWidth ? awbahWhiteMark : awbahMark;
-    ctx.drawImage(mark, brandX - markWidth / 2, signatureY - 46, markWidth, markHeight);
-  } else {
-    ctx.fillText(signature, brandX, signatureY, maxWidth);
+  if (signature.trim()) {
+    const drawMark = (xId, yId, opacity) => {
+      const mark = overlay && awbahWhiteMark.naturalWidth ? awbahWhiteMark : awbahMark;
+      const useLogo = signature.trim() === 'أوبة' && mark.naturalWidth;
+      const markHeight = 54;
+      const markWidth = useLogo ? markHeight * mark.naturalWidth / mark.naturalHeight
+        : Math.min(maxWidth, ctx.measureText(signature).width);
+      const margin = 42;
+      const half = markWidth / 2;
+      const x = margin + half + (W - 2 * margin - markWidth) * Number(field(xId).value) / 100;
+      const y = 78 + (signatureY - 78) * Number(field(yId).value) / 100;
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      ctx.shadowColor = overlay ? 'rgba(0,0,0,.7)' : 'rgba(255,250,238,.95)';
+      ctx.shadowBlur = 5;
+      if (useLogo) ctx.drawImage(mark, x - half, y - 46, markWidth, markHeight);
+      else ctx.fillText(signature, x, y, maxWidth);
+      ctx.restore();
+    };
+    drawMark('signX', 'signY', 1);
+    if (field('extraSign').value === 'on') drawMark('extraX', 'extraY', .66);
   }
   ctx.direction = 'ltr';
   ctx.font = '24px sans-serif';
