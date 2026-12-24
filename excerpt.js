@@ -1,6 +1,12 @@
 'use strict';
 const field = id => document.getElementById(id);
 const controls = ['titleText','quote','sourceText','signature','handle','font','size'];
+const settings = {
+  format:'portrait', focusX:'50', focusY:'0', zoom:'100', blend:'19', fitMode:'auto'
+};
+const formats = {
+  portrait:[1080,1350], wide:[1840,855], pin:[1000,1500], square:[1080,1080]
+};
 const canvas = field('preview');
 const ctx = canvas.getContext('2d');
 const layer = document.createElement('canvas');
@@ -33,63 +39,125 @@ function linesFor(text, width) {
 }
 
 function draw() {
+  const format = field('format').value;
+  const [width, height] = formats[format];
+  const wide = format === 'wide';
+  const unit = wide ? height / 850 : width / 1080;
+  const W = width / unit;
+  const H = height / unit;
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = layer.width = width;
+    canvas.height = layer.height = height;
+  }
+  ctx.setTransform(unit, 0, 0, unit, 0, 0);
+  paint.setTransform(unit, 0, 0, unit, 0, 0);
   ctx.fillStyle = '#fbf3e2';
-  ctx.fillRect(0, 0, 1080, 1350);
+  ctx.fillRect(0, 0, W, H);
+  const body = field('quote').value;
+  const title = field('titleText').value;
+  const source = field('sourceText').value;
+  const signature = field('signature').value;
+  const handle = field('handle').value;
+  const font = field('font').value;
+  const maxWidth = wide ? W * .54 : 900;
+  const footer = signature || handle ? 104 : 40;
+  const bodyBottom = H - footer - (source ? 46 : 12);
+  const preferredSize = Number(field('size').value);
+  const minSize = field('fitMode').value === 'auto' ? Math.min(preferredSize, 30) : preferredSize;
+  let size = preferredSize;
+  let lines, titleLines, lineHeight, titleStep, textHeight;
+  const preferredTop = wide ? 180 : H * .63;
+  const earliestTop = wide ? 105 : H * .43;
+
+  while (true) {
+    lineHeight = Math.round(size * 1.43);
+    titleStep = Math.round(Math.max(33, size * 1.32) * 1.22);
+    ctx.font = 'bold ' + Math.max(33, size * 1.32) + 'px ' + font;
+    titleLines = title ? linesFor(title, maxWidth) : [];
+    ctx.font = size + 'px ' + font;
+    lines = body ? linesFor(body, maxWidth) : [];
+    textHeight = titleLines.length * titleStep + (title && body ? 12 : 0) +
+      Math.max(0, lines.length - 1) * lineHeight;
+    if (earliestTop + textHeight <= bodyBottom || size <= minSize) break;
+    size -= 1;
+  }
+
+  const textTop = Math.max(earliestTop, Math.min(preferredTop, bodyBottom - textHeight));
+  fits = textTop + textHeight <= bodyBottom;
+  const photoW = wide ? Math.round(W * .46) : W - 60;
+  const photoH = wide ? H - 62 : textTop + 8;
+  const photoY = 24;
+  const photoX = 30;
+  const fadeLength = Number(field('blend').value) / 100 * (wide ? photoW : photoH);
+
   if (art) {
-    paint.clearRect(0, 0, 1080, 1350);
-    const scale = Math.max(1020 / art.naturalWidth, 760 / art.naturalHeight);
+    paint.clearRect(0, 0, W, H);
+    const scale = Math.max(photoW / art.naturalWidth, photoH / art.naturalHeight) *
+      Number(field('zoom').value) / 100;
+    const imageW = art.naturalWidth * scale;
+    const imageH = art.naturalHeight * scale;
+    const x = photoX - (imageW - photoW) * Number(field('focusX').value) / 100;
+    const y = photoY - (imageH - photoH) * Number(field('focusY').value) / 100;
     paint.save();
     paint.beginPath();
-    paint.rect(30, 24, 1020, 875);
+    paint.rect(photoX, photoY, photoW, photoH);
     paint.clip();
-    paint.drawImage(art, 540 - art.naturalWidth * scale / 2, 24,
-      art.naturalWidth * scale, art.naturalHeight * scale);
+    paint.drawImage(art, x, y, imageW, imageH);
     paint.globalCompositeOperation = 'destination-in';
-    const fade = paint.createLinearGradient(0, 720, 12, 918);
-    fade.addColorStop(0, 'black');
-    fade.addColorStop(0.73, 'transparent');
+    const fade = wide
+      ? paint.createLinearGradient(photoX + photoW - fadeLength, 0, photoX + photoW, 0)
+      : paint.createLinearGradient(0, photoY + photoH - fadeLength, 0, photoY + photoH);
+    fade.addColorStop(0, '#000');
     fade.addColorStop(1, 'transparent');
     paint.fillStyle = fade;
-    paint.fillRect(0, 0, 1080, 1350);
+    paint.fillRect(photoX, photoY, photoW, photoH);
     paint.restore();
-    ctx.drawImage(layer, 0, 0);
+    ctx.drawImage(layer, 0, 0, W, H);
   } else {
     ctx.fillStyle = '#eee4d2';
-    ctx.fillRect(30, 24, 1020, 730);
+    ctx.fillRect(photoX, photoY, wide ? W * .43 : photoW, wide ? photoH : textTop - 35);
   }
+
+  const right = wide ? W - 65 : W - 80;
   ctx.direction = 'rtl';
   ctx.textAlign = 'right';
   ctx.fillStyle = '#21483c';
-  ctx.font = 'bold 58px ' + field('font').value;
-  ctx.fillText(field('titleText').value, 1000, 848, 935);
-  const size = Number(field('size').value);
-  ctx.font = size + 'px ' + field('font').value;
-  ctx.fillStyle = '#25201b';
-  const lines = linesFor(field('quote').value, 885);
-  const lineHeight = Math.round(size * 1.4);
-  const end = 910 + (lines.length - 1) * lineHeight;
-  fits = end <= (field('sourceText').value ? 1160 : 1220);
-  for (const [index, line] of lines.entries()) {
-    const y = 910 + index * lineHeight;
-    if (y <= 1220) ctx.fillText(line, 1000, y, 885);
+  ctx.font = 'bold ' + Math.max(33, size * 1.32) + 'px ' + font;
+  let y = textTop;
+  for (const line of titleLines) {
+    if (y <= bodyBottom) ctx.fillText(line, right, y, maxWidth);
+    y += titleStep;
   }
-  ctx.font = '28px serif';
-  if (fits) ctx.fillText(field('sourceText').value, 1000, end + 46, 900);
+  if (title && body) y += 12;
+  ctx.font = size + 'px ' + font;
+  ctx.fillStyle = '#25201b';
+  for (const line of lines) {
+    if (y <= bodyBottom) ctx.fillText(line, right, y, maxWidth);
+    y += lineHeight;
+  }
+  if (fits && source) {
+    ctx.font = '27px serif';
+    ctx.fillText(source, right, textTop + textHeight + 42, maxWidth);
+  }
+  const brandX = wide ? right - maxWidth / 2 : W / 2;
+  const signatureY = H - (handle ? 70 : 37);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#21483c';
   ctx.font = 'bold 31px serif';
-  if (field('signature').value.trim() === 'أوبة' && awbahMark.naturalWidth) {
-    const height = 57;
-    const width = height * awbahMark.naturalWidth / awbahMark.naturalHeight;
-    ctx.drawImage(awbahMark, 540 - width / 2, 1234, width, height);
+  if (signature.trim() === 'أوبة' && awbahMark.naturalWidth) {
+    const markHeight = 54;
+    const markWidth = markHeight * awbahMark.naturalWidth / awbahMark.naturalHeight;
+    ctx.drawImage(awbahMark, brandX - markWidth / 2, signatureY - 46, markWidth, markHeight);
   } else {
-    ctx.fillText(field('signature').value, 540, 1280, 940);
+    ctx.fillText(signature, brandX, signatureY, maxWidth);
   }
   ctx.direction = 'ltr';
   ctx.font = '24px sans-serif';
-  ctx.fillText(field('handle').value, 540, 1314, 940);
+  ctx.fillText(handle, brandX, H - 34, maxWidth);
   field('png').disabled = !fits || !art;
-  field('status').textContent = fits ? '' : 'النص أطول من المساحة المتاحة. قلّل حجم الخط أو اختصر النص.';
+  field('status').textContent = fits
+    ? (size < preferredSize ? 'تم ضبط حجم النص ليلائم المساحة.' : '')
+    : 'المقتطف أطول من المساحة المتاحة. اختصره أو جرّب مقاسًا أطول.';
 }
 
 function download(blob, name) {
@@ -140,7 +208,7 @@ field('art').addEventListener('change', () => {
 });
 
 field('save').onclick = () => {
-  const values = Object.fromEntries(controls.map(id => [id, field(id).value]));
+  const values = Object.fromEntries([...controls, ...Object.keys(settings)].map(id => [id, field(id).value]));
   download(new Blob([JSON.stringify({version:1, values, artData})],
     {type:'application/json'}), 'awbah-excerpt.json');
 };
@@ -157,6 +225,10 @@ field('restore').addEventListener('change', async () => {
     const image = project.artData ? await decodeArt(project.artData) : null;
     if (version !== loadVersion) return;
     for (const id of controls) field(id).value = project.values[id];
+    for (const [id, fallback] of Object.entries(settings)) {
+      field(id).value = project.values[id] ?? fallback;
+      if (!field(id).value) field(id).value = fallback;
+    }
     const matching = Array.from(field('preset').options).find(option =>
       option.value === field('signature').value + '|' + field('handle').value);
     field('preset').value = matching ? matching.value : '';
