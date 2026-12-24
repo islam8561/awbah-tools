@@ -278,8 +278,10 @@
     var TRH = tbl.length > 4 ? 50 : 60, TG = tbl.length > 4 ? 9 : 12, tblH = tbl.length ? tbl.length * (TRH + TG) + 34 : 0;
     var big = data.type === "آية" ? 64 : data.type === "حديث" ? 60 : 56;
     if (tbl.length) rows.push({ table: tbl, h: tblH, gap: 0 });
-    var fm = fitLines(c, mainTxt, txtW, bodyMax - extraH - tblH, big, 30, 1.5);
-    rows.push({ lines: fm.lines, size: fm.size, color: "#fbf7ea", gap: 0, lh: 1.5, bold: true });
+    var narH = 0;
+    if (data.narrator) { row(data.narrator, "700 34px Amiri", 34, hexA("#e9dcb4", 0.92), 0, 1.4, true); var nr = rows[rows.length - 1]; narH = nr.lines.length * 34 * 1.4 + 18; }
+    var fm = fitLines(c, mainTxt, txtW, bodyMax - extraH - tblH - narH, big, 30, 1.5);
+    rows.push({ lines: fm.lines, size: fm.size, color: "#fbf7ea", gap: narH ? 18 : 0, lh: 1.5, bold: true });
     for (k = 0; k < extra.length; k++) row.apply(null, extra[k]);
     var total = 0;
     for (k = 0; k < rows.length; k++) total += rows[k].gap + (rows[k].table ? rows[k].h : rows[k].lines.length * rows[k].size * rows[k].lh);
@@ -296,11 +298,14 @@
 
     // براند تحت اللوحة
     var by = py + ph + 44;
+    c.__brandY = by;
+    if (!assets.noBrand) {
     if (assets.logo) { var lg = tintLogo(assets.logo, 66, logoInk(c, W / 2, by)); c.globalAlpha = 0.95; c.drawImage(lg, (W - lg.width) / 2, by); c.globalAlpha = 1; }
     c.fillStyle = th.accent; c.textAlign = "center"; c.direction = "rtl"; c.font = "700 34px Amiri";
     c.fillText(data.brand || "أوبة رفيق المسلم", W / 2, by + 108);
     c.fillStyle = "rgba(246,242,230,.65)"; c.font = "400 28px Amiri";
     c.fillText(data.handle || "awbah.notes", W / 2, by + 152);
+    }
 
     // إطار ذهبي خفيف
     c.strokeStyle = hexA("#b8912a", 0.5); c.lineWidth = 3; c.strokeRect(24, 24, W - 48, Hh - 48);
