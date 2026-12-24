@@ -67,6 +67,14 @@
     return cy;
   }
 
+  function logoInk(context, x, y) {
+    const pixels = context.getImageData(Math.max(0, x - 36), Math.min(y + 20, context.canvas.height - 1), 72, 1).data;
+    let luminance = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      luminance += 0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2];
+    }
+    return luminance / (pixels.length / 4) > 145 ? '#21483c' : '#ffffff';
+  }
   function tintLogo(img, h, color) {
     var r = h / img.height, w = img.width * r;
     var o = (typeof document !== "undefined")
@@ -288,7 +296,7 @@
 
     // براند تحت اللوحة
     var by = py + ph + 44;
-    if (assets.logo) { var lg = tintLogo(assets.logo, 66, th.accent); c.globalAlpha = 0.95; c.drawImage(lg, (W - lg.width) / 2, by); c.globalAlpha = 1; }
+    if (assets.logo) { var lg = tintLogo(assets.logo, 66, logoInk(c, W / 2, by)); c.globalAlpha = 0.95; c.drawImage(lg, (W - lg.width) / 2, by); c.globalAlpha = 1; }
     c.fillStyle = th.accent; c.textAlign = "center"; c.direction = "rtl"; c.font = "700 34px Amiri";
     c.fillText(data.brand || "أوبة رفيق المسلم", W / 2, by + 108);
     c.fillStyle = "rgba(246,242,230,.65)"; c.font = "400 28px Amiri";

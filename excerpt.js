@@ -7,6 +7,9 @@ const layer = document.createElement('canvas');
 layer.width = canvas.width;
 layer.height = canvas.height;
 const paint = layer.getContext('2d');
+const awbahMark = new Image();
+awbahMark.addEventListener('load', draw);
+awbahMark.src = 'brand/awbah-logo-green-large.png';
 let art = null;
 let artData = '';
 let fits = true;
@@ -75,7 +78,13 @@ function draw() {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#21483c';
   ctx.font = 'bold 31px serif';
-  ctx.fillText(field('signature').value, 540, 1280, 940);
+  if (field('signature').value.trim() === 'أوبة' && awbahMark.naturalWidth) {
+    const height = 57;
+    const width = height * awbahMark.naturalWidth / awbahMark.naturalHeight;
+    ctx.drawImage(awbahMark, 540 - width / 2, 1234, width, height);
+  } else {
+    ctx.fillText(field('signature').value, 540, 1280, 940);
+  }
   ctx.direction = 'ltr';
   ctx.font = '24px sans-serif';
   ctx.fillText(field('handle').value, 540, 1314, 940);
