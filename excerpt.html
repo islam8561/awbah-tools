@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محرّر المقتطفات | أوبة</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f0e6;color:#24382e;font:16px system-ui}main{max-width:1080px;margin:auto;padding:22px}a{color:#28594b}h1{margin:12px 0 20px}section{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}form{background:#fffdf7;border:1px solid #dcd3c1;padding:18px;border-radius:12px;display:grid;gap:12px}label{display:grid;gap:5px}input,textarea,select,button{font:inherit;width:100%;padding:8px;color:inherit;border:1px solid #b8b1a2;border-radius:6px;background:white}textarea{min-height:105px;resize:vertical}button{background:#234b40;color:white;cursor:pointer}canvas{width:100%;height:auto;display:block;box-shadow:0 6px 24px #30241820}output{min-height:1.4em}@media(max-width:700px){section{grid-template-columns:1fr}}
+</style>
+<main>
+<a href="./">عودة إلى قوالب أوبة</a>
+<h1>محرّر المقتطفات</h1>
+<section><form id="editor">
+<label>الرسمة الأصلية<input id="art" type="file" accept="image/*"></label>
+<label>العنوان<input id="titleText" value="وبَرَد الشاي"></label>
+<label>المقتطف<textarea id="quote">كنت أختصر حكاياتي دائمًا حتى لا أثقل على أحد.
+وكلما قلت له «المهم…» قاطعني صاحبي وقال «طب استنّى، وبعدين حصل إيه؟»
+وبَرَد الشاي، وحكيت يومي كلّه.</textarea></label>
+<label>المصدر ورقم الصفحة<input id="sourceText"></label>
+<label>التوقيع<select id="preset"><option value="شيءٌ منّي|@islam8561">شيءٌ منّي</option><option value="أوبة — رفيق المسلم|">أوبة — رفيق المسلم</option><option value="|">بدون توقيع</option></select></label>
+<label>سطر التوقيع الأول<input id="signature" value="شيءٌ منّي"></label>
+<label>سطر التوقيع الثاني<input id="handle" value="@islam8561"></label>
+<label>خط النص<select id="font"><option value="serif">نسخي</option><option value="sans-serif">مبسّط</option></select></label>
+<label>حجم النص<input id="size" type="range" min="30" max="58" value="40"></label>
+<button type="button" id="png">تصدير PNG</button>
+<button type="button" id="save">حفظ ملف التصميم</button>
+<label>فتح ملف تصميم<input id="restore" type="file" accept=".json,application/json"></label>
+<output id="status" role="status"></output></form>
+<canvas id="preview" width="1080" height="1350" aria-label="معاينة التصميم"></canvas></section></main>
+<script src="excerpt.js"></script>
+</html>
