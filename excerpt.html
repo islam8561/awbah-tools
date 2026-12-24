@@ -5,6 +5,7 @@
 <title>محرّر المقتطفات | أوبة</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f0e6;color:#24382e;font:16px system-ui}main{max-width:1080px;margin:auto;padding:22px}a{color:#28594b}h1{margin:12px 0 20px}section{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}form{background:#fffdf7;border:1px solid #dcd3c1;padding:18px;border-radius:12px;display:grid;gap:12px}label{display:grid;gap:5px}input,textarea,select,button{font:inherit;width:100%;padding:8px;color:inherit;border:1px solid #b8b1a2;border-radius:6px;background:white}textarea{min-height:105px;resize:vertical}button{background:#234b40;color:white;cursor:pointer}canvas{width:100%;height:auto;display:block;box-shadow:0 6px 24px #30241820}output{min-height:1.4em}@media(max-width:700px){section{grid-template-columns:1fr}}
+.range-pair{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;align-items:center}.range-pair input[type=number]{direction:ltr;text-align:center}
 </style>
 <main>
 <a href="./">عودة إلى قوالب أوبة</a>
@@ -33,6 +34,8 @@
 <label>المقتطف أفقيًا<input id="spreadBodyX" type="range" dir="ltr" min="0" max="100" value="100"></label>
 <label>المقتطف رأسيًا<input id="spreadBodyY" type="range" dir="ltr" min="0" max="100" value="66"></label>
 <label>عرض الكتلتين<input id="spreadWidth" type="range" dir="ltr" min="32" max="90" value="58"></label>
+<label>تظليل خلف الكلام (%)<input id="spreadShade" type="range" min="0" max="90" value="0"></label>
+<label>لون النص<select id="spreadInk"><option value="light">عاجي</option><option value="dark">داكن</option></select></label>
 <label>كلمة للإبراز بخط سفلي<input id="spreadAccent"></label>
 </div>
 <label>العنوان<input id="titleText" value="وبَرَد الشاي"></label>
@@ -50,5 +53,5 @@
 <label>فتح ملف تصميم<input id="restore" type="file" accept=".json,application/json"></label>
 <output id="status" role="status"></output></form>
 <canvas id="preview" width="1080" height="1350" aria-label="معاينة التصميم"></canvas></section></main>
-<script src="excerpt.js?v=spread-1"></script>
+<script src="excerpt.js?v=spread-2"></script>
 </html>

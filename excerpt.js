@@ -2,7 +2,7 @@
 const field = id => document.getElementById(id);
 const controls = ['titleText','quote','sourceText','signature','handle','font','size'];
 const settings = {
-  format:'portrait', focusX:'50', focusY:'0', zoom:'100', blend:'19', fitMode:'auto', composition:'paper', spreadAccent:'',
+  format:'portrait', focusX:'50', focusY:'0', zoom:'100', blend:'19', fitMode:'auto', composition:'paper', spreadAccent:'', spreadShade:'0', spreadInk:'light',
   spreadTitleSize:'64', spreadTitleX:'100', spreadTitleY:'16', spreadBodyX:'100', spreadBodyY:'66', spreadWidth:'58'
 };
 const formats = {
@@ -52,6 +52,35 @@ function linesFor(text, width) {
   });
 }
 
+const rangePairs = [...field('editor').querySelectorAll('input[type=range]')].map(slider => {
+  const number = document.createElement('input');
+  number.type = 'number';
+  number.min = slider.min;
+  number.max = slider.max;
+  number.step = slider.step || '1';
+  number.value = slider.value;
+  number.setAttribute('aria-label', slider.closest('label').textContent.trim() + ' — القيمة');
+  const row = document.createElement('span');
+  row.className = 'range-pair';
+  slider.replaceWith(row);
+  row.append(slider,number);
+  function update(commit) {
+    if (number.value === '' && !commit) return;
+    const value = number.value === '' ? Number(slider.value)
+      : Math.max(Number(slider.min), Math.min(Number(slider.max), Math.round(Number(number.value))));
+    if (commit) number.value = String(value);
+    if (String(value) === slider.value) return;
+    slider.value = String(value);
+    slider.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  number.addEventListener('input', () => update(false));
+  number.addEventListener('blur', () => update(true));
+  number.addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); number.blur(); }
+  });
+  return {slider,number};
+});
+
 let spreadBoxes = [];
 let dragBlock = null;
 const clampPercent = value => Math.max(0, Math.min(100, Math.round(value)));
@@ -61,6 +90,8 @@ function drawSpread(W, H, unit, font, body, title, source, signSpace) {
   const width = (W - 2 * margin) * Number(field('spreadWidth').value) / 100;
   const bottom = H - signSpace - (source ? 44 : 0);
   const accent = field('spreadAccent').value.trim();
+  const opacity = Number(field('spreadShade').value) / 100;
+  const darkInk = !art || field('spreadInk').value === 'dark';
   const blocks = [
     {id:'spreadTitle', text:title, size:Number(field('spreadTitleSize').value), weight:'bold '},
     {id:'spreadBody', text:body, size:Number(field('size').value), weight:''}
@@ -81,16 +112,25 @@ function drawSpread(W, H, unit, font, body, title, source, signSpace) {
     const y = margin + rangeY * Number(field(block.id + 'Y').value) / 100;
     spreadBoxes.push({id:block.id,x,y,width,height,rangeX,rangeY,W,H});
     ctx.save();
-    const shade = ctx.createRadialGradient(x + width / 2, y + height / 2, 0,
-      x + width / 2, y + height / 2, Math.hypot(width / 2, height / 2) + 64);
-    shade.addColorStop(0, 'rgba(17,15,18,.72)');
-    shade.addColorStop(.78, 'rgba(17,15,18,.42)');
-    shade.addColorStop(1, 'transparent');
-    ctx.fillStyle = shade;
-    if (art) ctx.fillRect(x-84,y-84,width+168,height+168);
-    ctx.fillStyle = !art ? '#25201b' : block.id === 'spreadTitle' ? '#fff0cd' : '#fff9ef';
-    ctx.shadowColor = '#171219';
-    ctx.shadowBlur = 6 * unit;
+    if (art && opacity > 0) {
+      const rx = width / 2 + 70;
+      const ry = height / 2 + 70;
+      ctx.save();
+      ctx.translate(x + width / 2, y + height / 2);
+      ctx.scale(rx, ry);
+      const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      const rgb = darkInk ? '255,250,235' : '17,15,18';
+      shade.addColorStop(0, 'rgba(' + rgb + ',' + opacity + ')');
+      shade.addColorStop(.55, 'rgba(' + rgb + ',' + opacity * .72 + ')');
+      shade.addColorStop(1, 'rgba(' + rgb + ',0)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(-1,-1,2,2);
+      ctx.restore();
+    }
+    const ink = darkInk ? '#25201b' : block.id === 'spreadTitle' ? '#fff0cd' : '#fff9ef';
+    ctx.fillStyle = ink;
+    ctx.shadowColor = darkInk ? 'rgba(255,248,227,.9)' : 'rgba(18,15,17,.94)';
+    ctx.shadowBlur = art ? 5 * unit : 0;
     for (const [index, line] of lines.entries()) {
       const top = y + index * step;
       if (top + step > bottom + 1) break;
@@ -109,7 +149,7 @@ function drawSpread(W, H, unit, font, body, title, source, signSpace) {
   ctx.textBaseline = 'alphabetic';
   if (source) {
     ctx.font = '27px serif';
-    ctx.fillStyle = art ? '#fff9ef' : '#25201b';
+    ctx.fillStyle = darkInk ? '#25201b' : '#fff9ef';
     ctx.fillText(source, W-margin, bottom + 32, W - 2*margin);
   }
 
@@ -121,6 +161,9 @@ function drawSpread(W, H, unit, font, body, title, source, signSpace) {
 }
 
 function draw() {
+  for (const {slider,number} of rangePairs) {
+    if (document.activeElement !== number) number.value = slider.value;
+  }
   const format = field('format').value;
   const [width, height] = formats[format];
   const wide = format === 'wide';
