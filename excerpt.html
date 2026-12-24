@@ -18,9 +18,10 @@
 </select></label>
 <label>الرسمة الأصلية<input id="art" type="file" accept="image/*"></label>
 <details><summary>ضبط الصورة والدمج</summary>
-<label>موضع الصورة أفقيًا<input id="focusX" type="range" min="0" max="100" value="50"></label>
+<label>موضع الصورة أفقيًا<input id="focusX" type="range" dir="ltr" min="0" max="100" value="50" aria-describedby="cropHint"></label>
 <label>موضع الصورة رأسيًا<input id="focusY" type="range" min="0" max="100" value="0"></label>
 <label>تكبير الصورة<input id="zoom" type="range" min="100" max="190" value="100"></label>
+<small id="cropHint" aria-live="polite">عند ضيق مساحة القص، يتحرّك الكادر بعد تكبير بسيط للصورة.</small>
 <label>امتداد التدرّج<input id="blend" type="range" min="6" max="32" value="19"></label>
 <label>تلاؤم النص<select id="fitMode"><option value="auto">تلقائي</option><option value="manual">حجم ثابت</option></select></label>
 </details>

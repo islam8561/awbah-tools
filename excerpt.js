@@ -20,6 +20,16 @@ let art = null;
 let artData = '';
 let fits = true;
 let loadVersion = 0;
+let cropFrame = null;
+
+function minimumPanZoom(frame, axis, currentZoom) {
+  const cover = Math.max(frame.width / frame.imageWidth, frame.height / frame.imageHeight);
+  const imageSpan = axis === 'focusX' ? frame.imageWidth : frame.imageHeight;
+  const frameSpan = axis === 'focusX' ? frame.width : frame.height;
+  const currentSpan = imageSpan * cover * currentZoom / 100;
+  if (currentSpan - frameSpan >= frameSpan * 0.04) return currentZoom;
+  return Math.ceil(frameSpan * 1.14 / (imageSpan * cover) * 100);
+}
 
 function linesFor(text, width) {
   return text.split('\n').flatMap(paragraph => {
@@ -91,6 +101,7 @@ function draw() {
   const fadeLength = Number(field('blend').value) / 100 * (wide ? photoW : photoH);
 
   if (art) {
+    cropFrame = {width: photoW, height: photoH, imageWidth: art.naturalWidth, imageHeight: art.naturalHeight};
     paint.clearRect(0, 0, W, H);
     const scale = Math.max(photoW / art.naturalWidth, photoH / art.naturalHeight) *
       Number(field('zoom').value) / 100;
@@ -114,6 +125,7 @@ function draw() {
     paint.restore();
     ctx.drawImage(layer, 0, 0, W, H);
   } else {
+    cropFrame = null;
     ctx.fillStyle = '#eee4d2';
     ctx.fillRect(photoX, photoY, wide ? W * .43 : photoW, wide ? photoH : textTop - 35);
   }
@@ -179,7 +191,20 @@ async function decodeArt(data) {
   return image;
 }
 
-field('editor').addEventListener('input', draw);
+field('editor').addEventListener('input', event => {
+  const axis = event.target.id;
+  if (cropFrame && (axis === 'focusX' || axis === 'focusY')) {
+    const zoom = field('zoom');
+    const needed = minimumPanZoom(cropFrame, axis, Number(zoom.value));
+    if (needed > Number(zoom.value)) {
+      zoom.value = String(Math.min(needed, Number(zoom.max)));
+      field('cropHint').textContent = 'تكبير الصورة الآن ' + zoom.value + '٪ لإتاحة الحركة داخل الكادر.';
+    }
+  } else if (axis === 'zoom' || axis === 'format' || axis === 'art') {
+    field('cropHint').textContent = 'عند ضيق مساحة القص، يتحرّك الكادر بعد تكبير بسيط للصورة.';
+  }
+  draw();
+});
 field('preset').addEventListener('change', () => {
   const [signature, handle] = field('preset').value.split('|');
   field('signature').value = signature;
