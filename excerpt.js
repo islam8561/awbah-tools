@@ -2,7 +2,8 @@
 const field = id => document.getElementById(id);
 const controls = ['titleText','quote','sourceText','signature','handle','font','size'];
 const settings = {
-  format:'portrait', focusX:'50', focusY:'0', zoom:'100', blend:'19', fitMode:'auto', composition:'paper'
+  format:'portrait', focusX:'50', focusY:'0', zoom:'100', blend:'19', fitMode:'auto', composition:'paper', spreadAccent:'',
+  spreadTitleSize:'64', spreadTitleX:'100', spreadTitleY:'16', spreadBodyX:'100', spreadBodyY:'66', spreadWidth:'58'
 };
 const formats = {
   portrait:[1080,1350], wide:[1840,855], pin:[1000,1500], square:[1080,1080]
@@ -51,11 +52,84 @@ function linesFor(text, width) {
   });
 }
 
+let spreadBoxes = [];
+let dragBlock = null;
+const clampPercent = value => Math.max(0, Math.min(100, Math.round(value)));
+
+function drawSpread(W, H, unit, font, body, title, source, signSpace) {
+  const margin = 46;
+  const width = (W - 2 * margin) * Number(field('spreadWidth').value) / 100;
+  const bottom = H - signSpace - (source ? 44 : 0);
+  const accent = field('spreadAccent').value.trim();
+  const blocks = [
+    {id:'spreadTitle', text:title, size:Number(field('spreadTitleSize').value), weight:'bold '},
+    {id:'spreadBody', text:body, size:Number(field('size').value), weight:''}
+  ];
+
+  ctx.direction = 'rtl';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'top';
+  for (const block of blocks) {
+    if (!block.text.trim()) continue;
+    ctx.font = block.weight + block.size + 'px ' + font;
+    const lines = linesFor(block.text, width);
+    const step = block.size * 1.46;
+    const height = lines.length * step;
+    const rangeX = W - 2 * margin - width;
+    const rangeY = Math.max(0, bottom - margin - height);
+    const x = margin + rangeX * Number(field(block.id + 'X').value) / 100;
+    const y = margin + rangeY * Number(field(block.id + 'Y').value) / 100;
+    spreadBoxes.push({id:block.id,x,y,width,height,rangeX,rangeY,W,H});
+    ctx.save();
+    const shade = ctx.createRadialGradient(x + width / 2, y + height / 2, 0,
+      x + width / 2, y + height / 2, Math.hypot(width / 2, height / 2) + 64);
+    shade.addColorStop(0, 'rgba(17,15,18,.72)');
+    shade.addColorStop(.78, 'rgba(17,15,18,.42)');
+    shade.addColorStop(1, 'transparent');
+    ctx.fillStyle = shade;
+    if (art) ctx.fillRect(x-84,y-84,width+168,height+168);
+    ctx.fillStyle = !art ? '#25201b' : block.id === 'spreadTitle' ? '#fff0cd' : '#fff9ef';
+    ctx.shadowColor = '#171219';
+    ctx.shadowBlur = 6 * unit;
+    for (const [index, line] of lines.entries()) {
+      const top = y + index * step;
+      if (top + step > bottom + 1) break;
+      ctx.fillText(line, x + width, top, width);
+      const word = accent && line.split(' ').find(part => part === accent);
+      if (word) {
+        const offset = ctx.measureText(line.slice(0, line.indexOf(word))).width;
+        const length = ctx.measureText(word).width;
+        ctx.fillStyle = '#f6b856';
+        ctx.fillRect(x + width - offset - length, top + block.size * 1.17, length, 3);
+        ctx.fillStyle = !art ? '#25201b' : block.id === 'spreadTitle' ? '#fff0cd' : '#fff9ef';
+      }
+    }
+    ctx.restore();
+  }
+  ctx.textBaseline = 'alphabetic';
+  if (source) {
+    ctx.font = '27px serif';
+    ctx.fillStyle = art ? '#fff9ef' : '#25201b';
+    ctx.fillText(source, W-margin, bottom + 32, W - 2*margin);
+  }
+
+  const [first, second] = spreadBoxes;
+  const overlap = first && second && first.x < second.x + second.width &&
+    second.x < first.x + first.width && first.y < second.y + second.height &&
+    second.y < first.y + first.height;
+  return !overlap && spreadBoxes.every(box => box.height <= bottom - margin);
+}
+
 function draw() {
   const format = field('format').value;
   const [width, height] = formats[format];
   const wide = format === 'wide';
-  const overlay = Boolean(art) && field('composition').value === 'overlay';
+  const spread = field('composition').value === 'spread';
+  const overlay = Boolean(art) && (spread || field('composition').value === 'overlay');
+  field('spreadControls').hidden = !spread;
+  canvas.style.touchAction = spread ? 'none' : '';
+  canvas.style.cursor = spread ? 'grab' : '';
+  spreadBoxes = [];
   const unit = wide ? height / 850 : width / 1080;
   const W = width / unit;
   const H = height / unit;
@@ -140,7 +214,7 @@ function draw() {
     } else {
       paint.fillStyle = fade;
     }
-    paint.fillRect(photoX, photoY, photoW, photoH);
+    if (!spread) paint.fillRect(photoX, photoY, photoW, photoH);
     paint.restore();
     ctx.drawImage(layer, 0, 0, W, H);
   } else {
@@ -149,6 +223,16 @@ function draw() {
     ctx.fillRect(photoX, photoY, wide ? W * .43 : photoW, wide ? photoH : textTop - 35);
   }
 
+  if (spread) {
+    fits = drawSpread(W, H, unit, font, body, title, source, footer);
+    if (overlay && (signature || handle)) {
+      const shade = ctx.createLinearGradient(0,H-150,0,H);
+      shade.addColorStop(0,'transparent');
+      shade.addColorStop(1,'rgba(19,17,18,.80)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(0,H-150,W,150);
+    }
+  } else {
   const right = wide ? W - 65 : W - 80;
   ctx.direction = 'rtl';
   ctx.textAlign = 'right';
@@ -170,7 +254,8 @@ function draw() {
     ctx.font = '27px serif';
     ctx.fillText(source, right, textTop + textHeight + 42, maxWidth);
   }
-  const brandX = wide ? right - maxWidth / 2 : W / 2;
+  }
+  const brandX = wide && !spread ? W - 65 - maxWidth / 2 : W / 2;
   const signatureY = H - (handle ? 70 : 37);
   ctx.textAlign = 'center';
   ctx.fillStyle = overlay ? '#fff1cf' : '#21483c';
@@ -187,7 +272,7 @@ function draw() {
   ctx.font = '24px sans-serif';
   ctx.fillText(handle, brandX, H - 34, maxWidth);
   field('png').disabled = !fits || !art;
-  field('status').textContent = fits
+  field('status').textContent = spread ? (fits ? '' : 'حرّك الكتلتين بعيدًا عن بعض أو صغّر الخط ليلائم المساحة.') : fits
     ? (size < preferredSize ? 'تم ضبط حجم النص ليلائم المساحة.' : '')
     : 'المقتطف أطول من المساحة المتاحة. اختصره أو جرّب مقاسًا أطول.';
 }
@@ -210,6 +295,34 @@ async function decodeArt(data) {
   await image.decode();
   return image;
 }
+
+function pointerPosition(event, box) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (event.clientX - rect.left) * box.W / rect.width,
+    y: (event.clientY - rect.top) * box.H / rect.height
+  };
+}
+
+canvas.addEventListener('pointerdown', event => {
+  const box = [...spreadBoxes].reverse().find(candidate => {
+    const {x,y} = pointerPosition(event, candidate);
+    return x >= candidate.x && x <= candidate.x + candidate.width &&
+      y >= candidate.y && y <= candidate.y + candidate.height;
+  });
+  if (!box) return;
+  dragBlock = {box, start:pointerPosition(event, box), pointer:event.pointerId};
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove', event => {
+  if (dragBlock?.pointer !== event.pointerId) return;
+  const {box,start} = dragBlock;
+  const position = pointerPosition(event, box);
+  if (box.rangeX) field(box.id + 'X').value = clampPercent((box.x-46+position.x-start.x) / box.rangeX * 100);
+  if (box.rangeY) field(box.id + 'Y').value = clampPercent((box.y-46+position.y-start.y) / box.rangeY * 100);
+  draw();
+});
+canvas.addEventListener('lostpointercapture', () => { dragBlock = null; });
 
 field('editor').addEventListener('input', event => {
   const axis = event.target.id;

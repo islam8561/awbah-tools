@@ -23,9 +23,18 @@
 <label>تكبير الصورة<input id="zoom" type="range" min="100" max="190" value="100"></label>
 <small id="cropHint" aria-live="polite">عند ضيق مساحة القص، يتحرّك الكادر بعد تكبير بسيط للصورة.</small>
 <label>امتداد التدرّج<input id="blend" type="range" min="6" max="32" value="19"></label>
-<label>دمج النص<select id="composition"><option value="paper">تدرّج نحو الورق</option><option value="overlay">داخل الصورة · نص فاتح</option></select></label>
+<label>دمج النص<select id="composition"><option value="paper">تدرّج نحو الورق</option><option value="overlay">داخل الصورة · نص فاتح</option><option value="spread">نص موزّع داخل الصورة</option></select></label>
 <label>تلاؤم النص<select id="fitMode"><option value="auto">تلقائي</option><option value="manual">حجم ثابت</option></select></label>
 </details>
+<div id="spreadControls" hidden><p>اسحب العنوان والمقتطف من المعاينة، أو اضبط مكانهما بالشرائط.</p>
+<label>حجم العنوان<input id="spreadTitleSize" type="range" dir="ltr" min="28" max="104" value="64"></label>
+<label>العنوان أفقيًا<input id="spreadTitleX" type="range" dir="ltr" min="0" max="100" value="100"></label>
+<label>العنوان رأسيًا<input id="spreadTitleY" type="range" dir="ltr" min="0" max="100" value="16"></label>
+<label>المقتطف أفقيًا<input id="spreadBodyX" type="range" dir="ltr" min="0" max="100" value="100"></label>
+<label>المقتطف رأسيًا<input id="spreadBodyY" type="range" dir="ltr" min="0" max="100" value="66"></label>
+<label>عرض الكتلتين<input id="spreadWidth" type="range" dir="ltr" min="32" max="90" value="58"></label>
+<label>كلمة للإبراز بخط سفلي<input id="spreadAccent"></label>
+</div>
 <label>العنوان<input id="titleText" value="وبَرَد الشاي"></label>
 <label>المقتطف<textarea id="quote">كنت أختصر حكاياتي دائمًا حتى لا أثقل على أحد.
 وكلما قلت له «المهم…» قاطعني صاحبي وقال «طب استنّى، وبعدين حصل إيه؟»
@@ -41,5 +50,5 @@
 <label>فتح ملف تصميم<input id="restore" type="file" accept=".json,application/json"></label>
 <output id="status" role="status"></output></form>
 <canvas id="preview" width="1080" height="1350" aria-label="معاينة التصميم"></canvas></section></main>
-<script src="excerpt.js?v=composition-1"></script>
+<script src="excerpt.js?v=spread-1"></script>
 </html>
