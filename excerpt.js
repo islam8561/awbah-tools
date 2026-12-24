@@ -141,7 +141,7 @@ function drawSpread(W, H, unit, font, body, title, source, signSpace) {
         const length = ctx.measureText(word).width;
         ctx.fillStyle = '#f6b856';
         ctx.fillRect(x + width - offset - length, top + block.size * 1.17, length, 3);
-        ctx.fillStyle = !art ? '#25201b' : block.id === 'spreadTitle' ? '#fff0cd' : '#fff9ef';
+        ctx.fillStyle = ink;
       }
     }
     ctx.restore();
