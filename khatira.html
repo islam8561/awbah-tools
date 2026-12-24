@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123a2e">
+<title>بطاقة خاطرة · أوبة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@600;700;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4eee3;--card:#fffaf2;--ink:#1f2d27;--mute:#6f6a5e;--acc:#123a2e;--gold:#b8912a;--line:#e3d8c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Cairo",system-ui,sans-serif;overflow-x:clip}
+header{padding:18px max(4vw,16px) 4px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline}
+h1{font:800 clamp(24px,3.6vw,36px)/1.1 "Cairo";margin:0;color:var(--acc)}
+header p{margin:0;color:var(--mute);font-size:15px}
+header a{color:var(--acc);font-weight:700}
+main{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;padding:14px max(4vw,16px) 40px;max-width:1280px}
+@media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}.prev{order:-1}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px;align-content:start}
+label{display:grid;gap:5px;font-weight:700;font-size:14px}
+small{color:var(--mute);font-weight:400;font-size:13px}
+input[type=text],textarea,select{font:16px/1.6 "Noto Naskh Arabic",serif;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);width:100%}
+textarea{min-height:130px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:460px){.looks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.looks button{min-height:64px;border-radius:12px;border:2px solid var(--line);background:#fff;font:700 14px "Cairo";cursor:pointer;color:var(--ink);padding:6px;line-height:1.3}
+.looks button span{display:block;font-weight:600;font-size:12px;color:var(--mute)}
+.looks button[aria-pressed=true]{border-color:var(--acc);background:#eef4f0;outline:2px solid var(--gold);outline-offset:1px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:700 15px "Cairo";cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+details{border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;font-weight:800;min-height:30px;color:var(--acc)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--mute);cursor:pointer;background:#fff}
+.drop.on{border-color:var(--acc);color:var(--acc)}
+.prev{display:grid;gap:10px;align-content:start;position:sticky;top:10px}
+@media(max-width:880px){.prev{position:static}}
+#cv{width:100%;max-width:620px;height:auto;border-radius:12px;box-shadow:0 14px 40px rgba(18,58,46,.22);display:block;margin-inline:auto;background:#ddd;touch-action:none;cursor:grab}
+#msg{min-height:1.4em;color:var(--mute);font-size:14px;text-align:center}
+pre{white-space:pre-wrap;direction:ltr;text-align:left;font:13px/1.5 ui-monospace,monospace;background:#fff;padding:10px;border-radius:10px;border:1px solid var(--line);margin:0}
+.bar{justify-content:center}
+@media(max-width:880px){.bar{position:fixed;bottom:0;inset-inline:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.12)}body{padding-bottom:84px}}
+</style>
+</head>
+<body>
+<header>
+<h1>بطاقة خاطرة</h1>
+<p>لوحة تعبّر عن الموقف، والخاطرة جوّاها بهوية «أوبة». · <a href="./">القوالب</a> · <a href="./excerpt.html">المحرّر القديم</a></p>
+</header>
+<main>
+<section class="panel" aria-label="الإعدادات">
+<div class="drop" id="drop" tabindex="0" role="button">اختار اللوحة أو اسحبها هنا<br><small>لو مافيش صورة، هتظهر خلفية هادية مؤقتة</small></div>
+<input type="file" id="file" accept="image/*" hidden>
+<div>
+<div style="font-weight:800;font-size:14px;margin-bottom:6px">الشكل</div>
+<div class="looks" id="looks">
+<button data-l="inside" aria-pressed="true">داخل اللوحة<span>ظل ناعم ورا الكلام</span></button>
+<button data-l="glass" aria-pressed="false">زجاجي<span>لوح شفاف ضبابي</span></button>
+<button data-l="paper" aria-pressed="false">لوحة وورقة<span>اللوحة كاملة فوق</span></button>
+<button data-l="mag" aria-pressed="false">مجلّة<span>جملة كبيرة وخط ذهبي</span></button>
+</div>
+</div>
+<label>الخاطرة <small>اكتبها كما هي، وتقدر تكسر السطر بنفسك</small><textarea id="quote"></textarea></label>
+<label>الجملة المميّزة <small>اختياري: جزء من الخاطرة يتلوّن ذهبي (وفي «مجلّة» يكبر فوق)</small><input type="text" id="key"></label>
+<div class="row"><label>القائل<input type="text" id="author"></label><label>المصدر <small>كتاب / صفحة</small><input type="text" id="source"></label></div>
+<label>عنوان صغير فوق <small>اختياري</small><input type="text" id="title"></label>
+<div class="row">
+<label>المقاس<select id="fmt"><option value="portrait">4:5 بوست</option><option value="square">1:1 مربع</option><option value="story">9:16 ستوري</option><option value="pin">2:3 Pinterest</option><option value="wide">16:9 عريض</option></select></label>
+<label>الخط<select id="font"><option value="Amiri">أميري (نسخ كلاسيكي)</option><option value="Noto Naskh Arabic">نسخ حديث</option><option value="Aref Ruqaa">رقعة (للجمل القصيرة)</option></select></label>
+</div>
+<label>مكان الكلام<select id="zone"><option value="auto">تلقائي (أهدى جزء في اللوحة)</option><option value="top">فوق</option><option value="mid">في النص</option><option value="bottom">تحت</option><option value="right">يمين</option><option value="left">شمال</option></select></label>
+<label>حجم الكلام<input type="range" id="tsize" min="70" max="140" value="100"></label>
+<div class="row">
+<label>لون الكلام<select id="tone"><option value="auto">تلقائي</option><option value="light">عاجي فاتح</option><option value="dark">داكن</option></select></label>
+<label>قوة الظل<select id="scrim"><option value="auto">تلقائي</option><option value="0.6">خفيف</option><option value="1">متوسط</option><option value="1.5">قوي</option></select></label>
+</div>
+<details>
+<summary>الشعار</summary>
+<div style="display:grid;gap:10px;margin-top:10px">
+<label>الشكل<select id="logo"><option value="lockup">أوبة + رفيق المسلم</option><option value="lockupEn">أوبة + رفيق المسلم + الاسم الإنجليزي</option><option value="mark">شعار أوبة فقط</option><option value="text">توقيع نصي</option><option value="none">بدون</option></select></label>
+<label>النص <small>للتوقيع النصي، أو الاسم الإنجليزي</small><input type="text" id="sig" dir="auto"></label>
+<div class="row">
+<label>المكان<select id="lpos"><option value="auto">تلقائي</option><option value="bc">تحت في النص</option><option value="br">تحت يمين</option><option value="bl">تحت شمال</option><option value="tr">فوق يمين</option><option value="tl">فوق شمال</option><option value="tc">فوق في النص</option></select></label>
+<label>الحجم<select id="lsize"><option value="0.82">صغير</option><option value="1">متوسط</option><option value="1.2">كبير</option></select></label>
+</div>
+</div>
+</details>
+<details>
+<summary>برومبت اللوحة (بأسلوب دليلك)</summary>
+<div style="display:grid;gap:10px;margin-top:10px">
+<label>المشهد <small>لحظة واحدة من تفصيلة في الخاطرة، بالعربي أو الإنجليزي</small><input type="text" id="scene"></label>
+<label><span><input type="checkbox" id="nopeople"> بدون أشخاص</span></label>
+<pre id="prompt"></pre>
+<button class="btn ghost" id="copyP" type="button">انسخ البرومبت</button>
+</div>
+</details>
+</section>
+<section class="prev" aria-label="المعاينة">
+<canvas id="cv" width="1080" height="1350" aria-label="معاينة البطاقة"></canvas>
+<div class="row bar"><button class="btn ghost" id="reset" type="button">رجّع الكلام لمكانه التلقائي</button><button class="btn" id="png" type="button">حمّل الصورة</button><button class="btn" id="share" type="button" hidden>شارك</button></div>
+<div id="msg">اسحب الكلام بإصبعك أو بالماوس لو حابب تحرّكه.</div>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+const FMT={portrait:[1080,1350],square:[1080,1080],story:[1080,1920],pin:[1000,1500],wide:[1920,1080]};
+const DEF={quote:'كثرة الجلوس مع الناس وسماع حديثهم الدنيوي، وهمومهم، وطموحاتهم وأمانيهم، يغيّر فيك من حيث لا تشعر، فتخرج من هذه المجالس بغير القلب الذي دخلت به.',key:'بغير القلب الذي دخلت به',author:'د. أحمد عبدالمنعم',source:'',title:'',fmt:'portrait',font:'Amiri',zone:'auto',tsize:'100',tone:'auto',scrim:'auto',logo:'lockup',sig:'awbah.notes',lpos:'auto',lsize:'1',scene:'a young man sitting alone on an old wooden bench at dusk, a lantern beside him',look:'inside'};
+const IDS=['quote','key','author','source','title','fmt','font','zone','tsize','tone','scrim','logo','sig','lpos','lsize','scene'];
+let st={};try{st=JSON.parse(localStorage.getItem('awbah-khatira')||'{}')}catch(e){}
+IDS.forEach(k=>{$(k).value=st[k]??DEF[k]});$('nopeople').checked=!!st.nopeople;let look=st.look||DEF.look;
+let img=null,W=1080,H=1350,drag=null,manual=null,lastBlob=null,boxes=null;
+const marks={};['white','gold','green'].forEach(n=>{const m=new Image();m.onload=()=>queue();m.src='brand/awbah-logo-'+n+'.png';marks[n]=m});
+const F=(w,s,f)=>`${w} ${Math.round(s)}px "${f}"`;
+const strip=s=>s.replace(/[\u064B-\u0652\u0670\u0640«»"“”'،؛.,:!؟?()]/g,'');
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function cover(im,x,y,w,h,c){const s=Math.max(w/im.width,h/im.height),iw=im.width*s,ih=im.height*s;(c||ctx).drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih)}
+// ---- placeholder painting when no image is chosen
+function placeholder(){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1d2b3a');g.addColorStop(.55,'#5a4b45');g.addColorStop(1,'#2a221d');x.fillStyle=g;x.fillRect(0,0,W,H);
+ const s=x.createRadialGradient(W*.7,H*.62,10,W*.7,H*.62,H*.5);s.addColorStop(0,'rgba(255,190,120,.55)');s.addColorStop(1,'rgba(255,190,120,0)');x.fillStyle=s;x.fillRect(0,0,W,H);
+ x.fillStyle='#17120f';x.fillRect(0,H*.82,W,H*.18);x.beginPath();x.moveTo(W*.42,H*.82);x.quadraticCurveTo(W*.44,H*.6,W*.5,H*.58);x.quadraticCurveTo(W*.56,H*.6,W*.58,H*.82);x.fill();
+ x.beginPath();x.arc(W*.5,H*.55,W*.04,0,7);x.fill();return c}
+// ---- image analysis: detail and brightness over a coarse grid
+function analyse(src){const gw=48,gh=Math.round(48*H/W),c=document.createElement('canvas');c.width=gw;c.height=gh;const x=c.getContext('2d');x.drawImage(src,0,0,gw,gh);
+ const d=x.getImageData(0,0,gw,gh).data,L=new Float32Array(gw*gh);for(let i=0;i<gw*gh;i++)L[i]=(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2])/255;
+ const E=new Float32Array(gw*gh);for(let y=1;y<gh-1;y++)for(let xx=1;xx<gw-1;xx++){const i=y*gw+xx;E[i]=Math.abs(L[i+1]-L[i-1])+Math.abs(L[i+gw]-L[i-gw])}
+ return{gw,gh,L,E,stat(r){let e=0,l=0,l2=0,n=0;const x0=Math.floor(r[0]*gw),x1=Math.ceil(r[2]*gw),y0=Math.floor(r[1]*gh),y1=Math.ceil(r[3]*gh);
+  for(let y=Math.max(1,y0);y<Math.min(gh-1,y1);y++)for(let xx=Math.max(1,x0);xx<Math.min(gw-1,x1);xx++){const i=y*gw+xx;e+=E[i];l+=L[i];l2+=L[i]*L[i];n++}
+  n=n||1;const m=l/n;return{edge:e/n,lum:m,sd:Math.sqrt(Math.max(0,l2/n-m*m))}}}}
+function zones(){const wide=W>H;return wide?{right:[.52,.1,.95,.9],left:[.05,.1,.48,.9],top:[.08,.06,.92,.42],bottom:[.08,.58,.92,.94]}
+ :{top:[.07,.05,.93,.4],bottom:[.07,.6,.93,.95],mid:[.07,.32,.93,.68],right:[.42,.06,.95,.52],left:[.05,.06,.58,.52]}}
+// ---- text layout
+function wrap(text,font,maxW){ctx.font=font;const out=[];for(const para of text.split('\n')){let line='';for(const w of para.split(/\s+/).filter(Boolean)){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}if(line)out.push(line);
+  const n=out.length;if(n>=2&&out[n-1].split(' ').length===1&&out[n-2].split(' ').length>2){const pw=out[n-2].split(' '),mv=pw.pop(),nl=mv+' '+out[n-1];if(ctx.measureText(nl).width<=maxW){out[n-2]=pw.join(' ');out[n-1]=nl}}}return out}
+function keyFlags(lines){const kw=$('key').value.trim().split(/\s+/).map(strip).filter(Boolean),flat=lines.flatMap(l=>l.split(' ').map(strip)),on=flat.map(()=>false);
+ if(kw.length)for(let k=0;k+kw.length<=flat.length;k++)if(kw.every((t,q)=>flat[k+q]===t))for(let q=0;q<kw.length;q++)on[k+q]=true;return on}
+function measureBlock(bw,maxH,P){const fam=$('font').value,sc=(+$('tsize').value||100)/100,ruq=fam==='Aref Ruqaa';
+ const q=$('quote').value.trim(),key=$('key').value.trim(),ttl=$('title').value.trim(),au=$('author').value.trim(),so=$('source').value.trim();
+ const base=Math.min(W,H)*(look==='mag'?.046:.052)*sc*(ruq?1.08:1);let size=base,lines,kl=[],ks=0,h;
+ const lh=ruq?1.75:1.85;
+ for(let i=0;i<40;i++){const body=look==='mag'&&key?q.replace(key,'').replace(/\s{2,}/g,' ').replace(/^[\s،,.]+|[\s،,]+$/g,''):q;
+  lines=wrap(body,F(400,size,fam),bw);if(look==='mag'&&key){ks=size*1.75;kl=wrap(key,F(700,ks,fam),bw)}
+  h=(ttl?size*1.3:0)+kl.length*ks*1.4+(kl.length?size*.6:0)+lines.length*size*lh+(au?size*1.5:0)+(so?size*1:0);
+  if(h<=maxH||size<Math.min(W,H)*.024)break;size*=.94}
+ return{fam,size,lines,kl,ks,lh,h,ttl,au,so}}
+function drawBlock(B,cx,top,align,ink,acc,bw){const{fam,size,lines,kl,ks,lh,ttl,au,so}=B;let y=top;
+ ctx.textBaseline='alphabetic';ctx.direction='rtl';const ax=align==='right'?cx+bw/2:cx;ctx.textAlign=align==='right'?'right':'center';
+ if(ttl){ctx.font=F(700,size*.62,'Cairo');ctx.fillStyle=acc;const tw=ctx.measureText(ttl).width;ctx.fillText(ttl,ax,y+size*.7);
+  if(align!=='right'){ctx.fillRect(cx-tw/2-size*1.3,y+size*.45,size*.9,1.5);ctx.fillRect(cx+tw/2+size*.4,y+size*.45,size*.9,1.5)}y+=size*1.3}
+ if(kl.length){ctx.font=F(700,ks,fam);ctx.fillStyle=acc;kl.forEach((l,i)=>ctx.fillText(l,ax,y+ks*(1+i*1.4)));y+=kl.length*ks*1.4+size*.6}
+ const on=keyFlags(lines);let k=0;ctx.font=F(400,size,fam);const sp=ctx.measureText(' ').width;
+ lines.forEach((line,i)=>{const ws=line.split(' '),wd=ws.map(w=>ctx.measureText(w).width),tot=wd.reduce((a,b)=>a+b,0)+sp*(ws.length-1);
+  let xr=align==='right'?ax:cx+tot/2;const by=y+size*(.95+i*lh);ctx.textAlign='right';
+  ws.forEach((w,j)=>{ctx.fillStyle=on[k++]&&look!=='mag'?acc:ink;ctx.fillText(w,xr,by);xr-=wd[j]+sp})});
+ y+=lines.length*size*lh;ctx.textAlign=align==='right'?'right':'center';
+ if(au){ctx.font=F(700,size*.62,'Cairo');ctx.fillStyle=acc;ctx.fillText(au,ax,y+size*.95);if(align!=='right'){const tw=ctx.measureText(au).width;ctx.fillRect(ax+tw/2+size*.35,y+size*.72,size*.7,Math.max(1.5,size*.045))}}
+ if(so){ctx.font=F(400,size*.5,'Amiri');ctx.fillStyle=ink;ctx.globalAlpha=.75;ctx.fillText(so,ax,y+size*(au?1.85:.9));ctx.globalAlpha=1}}
+// ---- logo lockup
+const lockCache={};
+function lockup(scheme){const m=$('logo').value,S=+$('lsize').value||1,sig=$('sig').value.trim();if(m==='none')return null;
+ const key=[m,scheme,S,sig].join('|');if(lockCache[key])return lockCache[key];
+ const ink={gold:['#e7cb8e','rgba(231,203,142,.75)'],white:['#ffffff','rgba(255,255,255,.8)'],green:['#0f3d2e','rgba(15,61,46,.75)']}[scheme];
+ const c=document.createElement('canvas'),x=c.getContext('2d'),u=Math.min(W,H)/1080;
+ if(m==='text'){const fs=30*S*u;x.font=F(700,fs,'Amiri');const t=sig||'أوبة',w=Math.ceil(x.measureText(t).width+16);c.width=w;c.height=Math.ceil(fs*1.6);x.font=F(700,fs,'Amiri');x.fillStyle=ink[0];x.textAlign='center';x.direction='rtl';x.fillText(t,w/2,fs*1.15);return lockCache[key]=c}
+ const mk=marks[scheme];if(!mk.naturalWidth)return null;const cp=40,sw=mk.naturalWidth-80,sh=mk.naturalHeight-80;
+ const mh=70*S*u,mw=mh*sw/sh,ss=25*S*u,es=15*S*u,en=m==='lockupEn'?(sig||'awbah.notes'):'',sub=m==='mark'?'':'رفيق المسلم';
+ x.font=F(700,ss,'Amiri');const subW=sub?x.measureText(sub).width:0;x.font=F(600,es,'Cairo');const enW=en?x.measureText(en).width:0;const pad=8*S*u;
+ c.width=Math.ceil(Math.max(mw,subW,enW)+pad*2);c.height=Math.ceil(mh+(sub?ss*1.42:0)+(en?es*1.5:0)+pad*2);
+ x.drawImage(mk,cp,cp,sw,sh,(c.width-mw)/2,pad,mw,mh);x.textAlign='center';x.direction='rtl';let yy=pad+mh;
+ if(sub){x.font=F(700,ss,'Amiri');x.fillStyle=ink[0];yy+=ss*1.2;x.fillText(sub,c.width/2,yy)}
+ if(en){x.font=F(600,es,'Cairo');x.direction='ltr';x.fillStyle=ink[1];yy+=es*1.4;x.fillText(en,c.width/2,yy)}
+ return lockCache[key]=c}
+function busy(x,y,w,h){x=Math.max(0,Math.round(x));y=Math.max(0,Math.round(y));w=Math.max(4,Math.min(W-x,Math.round(w)));h=Math.max(4,Math.min(H-y,Math.round(h)));
+ const d=ctx.getImageData(x,y,w,h).data,L=k=>.299*d[k]+.587*d[k+1]+.114*d[k+2];let worst=0,lum=0,n=0;
+ for(let cy=0;cy<2;cy++)for(let cx=0;cx<3;cx++){let s=0,m=0;const x0=Math.floor(cx*w/3),x1=Math.floor((cx+1)*w/3)-4,y0=Math.floor(cy*h/2),y1=Math.floor((cy+1)*h/2)-4;
+  for(let yy=y0;yy<y1;yy+=3)for(let xx=x0;xx<x1;xx+=3){const k=(yy*w+xx)*4,l=L(k);lum+=l;n++;s+=Math.abs(l-L(k+12))+Math.abs(l-L(k+w*12));m++}worst=Math.max(worst,m?s/m:0)}
+ return{score:worst,lum:n?lum/n/255:.5}}
+const overlap=(a,b)=>!(a[0]+a[2]<b[0]||b[0]+b[2]<a[0]||a[1]+a[3]<b[1]||b[1]+b[3]<a[1]);
+function placeLogo(avoid){const probe=lockup('green')||lockup('white');if(!probe)return;const w=probe.width,h=probe.height,m=Math.round(Math.min(W,H)*.06);
+ const at={bc:[(W-w)/2,H-m-h],br:[W-m-w,H-m-h],bl:[m,H-m-h],tr:[W-m-w,m],tl:[m,m],tc:[(W-w)/2,m]};const pos=$('lpos').value;let best=null;
+ const cand=pos!=='auto'&&at[pos]?[pos]:['bc','bl','br','tl','tr','tc'];
+ for(const k of cand){const [x,y]=at[k],b=busy(x-8,y-8,w+16,h+16);let sc=b.score+(k==='bc'?0:2);if(pos==='auto'&&avoid&&overlap([x,y,w,h],avoid))sc+=1e4;if(!best||sc<best.sc)best={x,y,sc,lum:b.lum,score:b.score}}
+ const scheme=best.lum>.6?'green':'gold',L=lockup(scheme);if(!L)return;ctx.save();
+ if(best.score>12){ctx.shadowColor=scheme==='green'?'rgba(255,255,255,.6)':'rgba(0,0,0,.55)';ctx.shadowBlur=16}ctx.drawImage(L,Math.round(best.x),Math.round(best.y));ctx.restore()}
+// ---- main draw
+function draw(){[W,H]=FMT[$('fmt').value]||FMT.portrait;cv.width=W;cv.height=H;const u=Math.min(W,H)/1080;
+ const src=img||placeholder(),A=analyse(src);let ink,acc,box,align='center';
+ const toneSel=$('tone').value,scrimK=$('scrim').value==='auto'?1:+$('scrim').value;
+ if(look==='paper'&&W<=H){ // painting whole on top, paper below
+  const ar=src.width/src.height,ph=Math.min(H*.62,W/ar),c=document.createElement('canvas');c.width=W;c.height=Math.round(ph);cover(src,0,0,W,ph,c.getContext('2d'));
+  const strip1=c.getContext('2d').getImageData(0,Math.max(0,c.height-6),W,6).data;let r=0,g=0,b=0,n=0;for(let i=0;i<strip1.length;i+=16){r+=strip1[i];g+=strip1[i+1];b+=strip1[i+2];n++}r/=n;g/=n;b/=n;
+  const lumE=(.299*r+.587*g+.114*b)/255,mix=lumE>.5?.55:.35,pr=r+(lumE>.5?(246-r)*mix:(18-r)*mix),pg=g+(lumE>.5?(239-g)*mix:(26-g)*mix),pb=b+(lumE>.5?(226-b)*mix:(22-b)*mix);
+  ctx.fillStyle=`rgb(${pr|0},${pg|0},${pb|0})`;ctx.fillRect(0,0,W,H);ctx.drawImage(c,0,0);
+  const fd=ctx.createLinearGradient(0,ph*.72,0,ph);fd.addColorStop(0,`rgba(${pr|0},${pg|0},${pb|0},0)`);fd.addColorStop(1,`rgba(${pr|0},${pg|0},${pb|0},1)`);ctx.fillStyle=fd;ctx.fillRect(0,ph*.72,W,ph*.28+1);
+  const light=(.299*pr+.587*pg+.114*pb)/255>.55;const dark=toneSel==='auto'?!light:toneSel==='dark'?false:true;
+  ink=dark?'#f6efdf':'#24302a';acc=dark?'#e2c27a':'#8a5a2b';
+  const bw=W*.8,B=measureBlock(bw,H-ph-H*.17,{});const top=ph+(H-ph-H*.12-B.h)/2;box=[W/2-bw/2,top,bw,B.h];
+  const dy=top-H*.028;ctx.strokeStyle=acc;ctx.lineWidth=1.5*u;ctx.globalAlpha=.7;ctx.beginPath();ctx.moveTo(W/2-70*u,dy);ctx.lineTo(W/2-12*u,dy);ctx.moveTo(W/2+12*u,dy);ctx.lineTo(W/2+70*u,dy);ctx.stroke();
+  ctx.fillStyle=acc;ctx.beginPath();ctx.moveTo(W/2,dy-6*u);ctx.lineTo(W/2+6*u,dy);ctx.lineTo(W/2,dy+6*u);ctx.lineTo(W/2-6*u,dy);ctx.fill();ctx.globalAlpha=1;
+  applyManual(box);drawBlock(B,box[0]+bw/2,box[1],'center',ink,acc,bw);boxes=box;placeLogo(box);return}
+ cover(src,0,0,W,H);
+ // pick the calmest zone
+ const Z=zones();let zk=$('zone').value;if(!Z[zk])zk='auto';
+ if(zk==='auto'){let best=null;for(const [k,r] of Object.entries(Z)){const s=A.stat(r),sc=s.edge*3+s.sd*1.4+(k==='top'?-.02:0)+(k==='mid'?.05:0);if(!best||sc<best.sc)best={k,sc}}zk=best.k}
+ const r=Z[zk],s=A.stat(r),zx=r[0]*W,zy=r[1]*H,zw=(r[2]-r[0])*W,zh=(r[3]-r[1])*H;
+ const darkBg=toneSel==='auto'?s.lum<.56:toneSel==='light';ink=darkBg?'#f8f1e2':'#1f2a24';acc=darkBg?'#e6c37a':'#7d5426';
+ if(look==='mag')align='right';
+ const pad=look==='glass'?Math.min(W,H)*.05:0,bw=zw*(look==='glass'?.9:.9)-pad*2,B=measureBlock(bw,zh*(look==='glass'?.86:.72)-pad*2,{});
+ const pull={top:.15,bottom:.85,mid:.5,right:.3,left:.3}[zk]??.5;let bx=zx+(zw-bw)/2,byy=zy+(zh-B.h-pad*2)*pull+pad;box=[bx-pad,byy-pad,bw+pad*2,B.h+pad*2];applyManual(box);bx=box[0]+pad;byy=box[1]+pad;
+ if(look==='glass'){ctx.save();rr(box[0],box[1],box[2],box[3],28*u);ctx.clip();ctx.filter='blur(22px)';cover(src,0,0,W,H);ctx.filter='none';
+  ctx.fillStyle=darkBg?`rgba(10,16,14,${.38*scrimK})`:`rgba(250,246,236,${.5*scrimK})`;ctx.fillRect(box[0],box[1],box[2],box[3]);ctx.restore();
+  rr(box[0],box[1],box[2],box[3],28*u);ctx.strokeStyle=darkBg?'rgba(230,195,122,.55)':'rgba(125,84,38,.45)';ctx.lineWidth=1.6*u;ctx.stroke()}
+ else{ // soft scrim shaped around the text
+  const need=Math.min(1,(s.edge*6+s.sd*1.6+(darkBg?Math.max(0,s.lum-.35):Math.max(0,.75-s.lum))*1.4));const a=Math.min(.78,(.22+need*.5)*scrimK);
+  const col=darkBg?'8,12,11':'250,246,236',cx=box[0]+box[2]/2,cy=box[1]+box[3]/2,rx=box[2]*.75,ry=box[3]*.85;
+  ctx.save();ctx.translate(cx,cy);ctx.scale(1,ry/rx);const g=ctx.createRadialGradient(0,0,rx*.15,0,0,rx);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.6,`rgba(${col},${a*.65})`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;ctx.fillRect(-rx,-rx,rx*2,rx*2);ctx.restore();
+  ctx.save();ctx.shadowColor=darkBg?'rgba(0,0,0,.55)':'rgba(255,255,255,.6)';ctx.shadowBlur=10*u}
+ if(look==='mag'){ctx.fillStyle=acc;ctx.globalAlpha=.85;ctx.fillRect(bx+bw+Math.min(W,H)*.022,byy+B.size*.2,3*u,B.h-B.size*.4);ctx.globalAlpha=1}
+ drawBlock(B,bx+bw/2,byy,align,ink,acc,bw);if(look!=='glass')ctx.restore();
+ boxes=box;placeLogo(box)}
+function applyManual(box){if(!manual)return;box[0]=Math.min(Math.max(manual[0]*W-box[2]/2,0),W-box[2]);box[1]=Math.min(Math.max(manual[1]*H-box[3]/2,0),H-box[3])}
+// ---- prompt from the painting guide
+function prompt(){const scene=$('scene').value.trim()||'[one quiet moment from the reflection]',f=$('fmt').value;
+ const ratio={portrait:'4:5 vertical',square:'1:1',story:'9:16 vertical',pin:'2:3 vertical',wide:'16:9'}[f];
+ const zk=$('zone').value,space={top:'the upper third',bottom:'the lower third',mid:'the middle band',right:'the right side',left:'the left side'}[zk]||(f==='wide'?'one side':'the upper third');
+ const people=$('nopeople').checked?'No people at all.':'If a person appears: modestly dressed, seen strictly from behind or with the head out of frame, no face at all.';
+ return `One original classical narrative oil painting on linen, edge to edge, ${ratio}. A single moment built on this detail: ${scene}. Natural light, limited warm palette, visible brushwork and canvas texture, quiet and dignified mood. ${people} Leave ${space} calm and uncluttered (soft sky, plain wall or shadow) so text can sit there later. No letters, words, signatures, logos, frames, collage, photo or CGI look, no magic effects, no anachronisms.`}
+// ---- interaction
+let tm=0;function queue(){clearTimeout(tm);tm=setTimeout(render,60)}
+function render(){Object.keys(lockCache).length>40&&Object.keys(lockCache).forEach(k=>delete lockCache[k]);draw();$('prompt').textContent=prompt();
+ document.querySelectorAll('#looks button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===look));
+ cv.toBlob(b=>{lastBlob=b},'image/png');
+ try{const o={look,nopeople:$('nopeople').checked};IDS.forEach(k=>o[k]=$(k).value);localStorage.setItem('awbah-khatira',JSON.stringify(o))}catch(e){}}
+IDS.forEach(k=>{$(k).addEventListener('input',queue);$(k).addEventListener('change',queue)});$('nopeople').addEventListener('change',queue);
+['fmt','zone','tsize'].forEach(k=>$(k).addEventListener('change',()=>{manual=null;queue()}));
+$('looks').addEventListener('click',e=>{const b=e.target.closest('button');if(b){look=b.dataset.l;manual=null;queue()}});
+function loadFile(f){if(!f||!/^image\//.test(f.type)){$('msg').textContent='اختار ملف صورة';return}const im=new Image();im.onload=()=>{img=im;manual=null;$('msg').textContent='تمام — اللوحة اتحطت، والكلام راح لأهدى مكان فيها.';queue()};im.src=URL.createObjectURL(f)}
+$('drop').addEventListener('click',()=>$('file').click());$('drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}});
+$('file').addEventListener('change',e=>loadFile(e.target.files[0]));
+['dragover','dragenter'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('on')}));
+['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.remove('on')}));
+$('drop').addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+cv.addEventListener('pointerdown',e=>{if(!boxes)return;const [x,y]=pt(e);const b=boxes;if(x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3]){drag=[x-(b[0]+b[2]/2),y-(b[1]+b[3]/2)];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const [x,y]=pt(e);manual=[(x-drag[0])/W,(y-drag[1])/H];draw()});
+cv.addEventListener('pointerup',()=>{if(drag){drag=null;cv.style.cursor='grab';render()}});
+$('reset').addEventListener('click',()=>{manual=null;render()});
+const fname=()=>'awbah-khatira-'+($('author').value.trim()||'card').replace(/[^\u0600-\u06FFa-zA-Z0-9]+/g,'-').slice(0,30)+'.png';
+$('png').addEventListener('click',()=>{cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname();document.body.appendChild(a);a.click();a.remove();$('msg').textContent='اتحفظت الصورة في التنزيلات'},'image/png')});
+try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'a.png',{type:'image/png'})]}))$('share').hidden=false}catch(e){}
+$('share').addEventListener('click',async()=>{if(!lastBlob)return;try{await navigator.share({files:[new File([lastBlob],fname(),{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')$('msg').textContent='المشاركة مش متاحة هنا، استخدم التحميل'}});
+$('copyP').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(prompt());$('msg').textContent='اتنسخ البرومبت'}catch(e){$('msg').textContent='حدّد البرومبت وانسخه يدويًا'}});
+render();document.fonts&&document.fonts.ready.then(()=>{Object.keys(lockCache).forEach(k=>delete lockCache[k]);render()});
+}
+</script>
+</body>
+</html>
