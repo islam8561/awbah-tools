@@ -2,7 +2,7 @@
 const field = id => document.getElementById(id);
 const controls = ['titleText','quote','sourceText','signature','handle','font','size'];
 const settings = {
-  format:'portrait', focusX:'50', focusY:'0', zoom:'100', blend:'19', fitMode:'auto'
+  format:'portrait', focusX:'50', focusY:'0', zoom:'100', blend:'19', fitMode:'auto', composition:'paper'
 };
 const formats = {
   portrait:[1080,1350], wide:[1840,855], pin:[1000,1500], square:[1080,1080]
@@ -16,6 +16,9 @@ const paint = layer.getContext('2d');
 const awbahMark = new Image();
 awbahMark.addEventListener('load', draw);
 awbahMark.src = 'brand/awbah-logo-green-large.png';
+const awbahWhiteMark = new Image();
+awbahWhiteMark.addEventListener('load', draw);
+awbahWhiteMark.src = 'brand/awbah-logo-white-large.png';
 let art = null;
 let artData = '';
 let fits = true;
@@ -52,6 +55,7 @@ function draw() {
   const format = field('format').value;
   const [width, height] = formats[format];
   const wide = format === 'wide';
+  const overlay = Boolean(art) && field('composition').value === 'overlay';
   const unit = wide ? height / 850 : width / 1080;
   const W = width / unit;
   const H = height / unit;
@@ -70,14 +74,13 @@ function draw() {
   const handle = field('handle').value;
   const font = field('font').value;
   const maxWidth = wide ? W * .54 : 900;
-  const footer = signature || handle ? 104 : 40;
+  const footer = signature && handle ? 114 : signature ? 97 : handle ? 76 : 43;
   const bodyBottom = H - footer - (source ? 46 : 12);
   const preferredSize = Number(field('size').value);
   const minSize = field('fitMode').value === 'auto' ? Math.min(preferredSize, 30) : preferredSize;
   let size = preferredSize;
   let lines, titleLines, lineHeight, titleStep, textHeight;
-  const preferredTop = wide ? 180 : H * .63;
-  const earliestTop = wide ? 105 : H * .43;
+  const earliestTop = wide ? 112 : H * .38;
 
   while (true) {
     lineHeight = Math.round(size * 1.43);
@@ -92,12 +95,15 @@ function draw() {
     size -= 1;
   }
 
-  const textTop = Math.max(earliestTop, Math.min(preferredTop, bodyBottom - textHeight));
+  const textTop = Math.max(earliestTop, wide && !overlay
+    ? (earliestTop + bodyBottom - textHeight) / 2
+    : bodyBottom - textHeight);
   fits = textTop + textHeight <= bodyBottom;
-  const photoW = wide ? Math.round(W * .46) : W - 60;
-  const photoH = wide ? H - 62 : textTop + 8;
-  const photoY = 24;
-  const photoX = 30;
+  const photoW = overlay ? W : wide ? Math.round(W * .46) : W - 60;
+  const firstLineSize = title ? Math.max(33, size * 1.32) : size;
+  const photoH = overlay ? H : wide ? H - 62 : textTop - 24 - firstLineSize + 8;
+  const photoY = overlay ? 0 : 24;
+  const photoX = overlay ? 0 : 30;
   const fadeLength = Number(field('blend').value) / 100 * (wide ? photoW : photoH);
 
   if (art) {
@@ -114,13 +120,26 @@ function draw() {
     paint.rect(photoX, photoY, photoW, photoH);
     paint.clip();
     paint.drawImage(art, x, y, imageW, imageH);
-    paint.globalCompositeOperation = 'destination-in';
+    paint.globalCompositeOperation = overlay ? 'source-over' : 'destination-in';
     const fade = wide
       ? paint.createLinearGradient(photoX + photoW - fadeLength, 0, photoX + photoW, 0)
       : paint.createLinearGradient(0, photoY + photoH - fadeLength, 0, photoY + photoH);
     fade.addColorStop(0, '#000');
     fade.addColorStop(1, 'transparent');
-    paint.fillStyle = fade;
+    if (overlay) {
+      const blend = Number(field('blend').value) / 100;
+      const edge = wide ? W - 65 - maxWidth : textTop;
+      const solid = Math.max(1, edge - 62);
+      const start = Math.max(0, solid - (wide ? W : H) * blend);
+      const shade = wide
+        ? paint.createLinearGradient(start, 0, solid, 0)
+        : paint.createLinearGradient(0, start, 0, solid);
+      shade.addColorStop(0, 'rgba(19,17,18,0)');
+      shade.addColorStop(1, 'rgba(19,17,18,.82)');
+      paint.fillStyle = shade;
+    } else {
+      paint.fillStyle = fade;
+    }
     paint.fillRect(photoX, photoY, photoW, photoH);
     paint.restore();
     ctx.drawImage(layer, 0, 0, W, H);
@@ -133,7 +152,7 @@ function draw() {
   const right = wide ? W - 65 : W - 80;
   ctx.direction = 'rtl';
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#21483c';
+  ctx.fillStyle = overlay ? '#fff1cf' : '#21483c';
   ctx.font = 'bold ' + Math.max(33, size * 1.32) + 'px ' + font;
   let y = textTop;
   for (const line of titleLines) {
@@ -142,7 +161,7 @@ function draw() {
   }
   if (title && body) y += 12;
   ctx.font = size + 'px ' + font;
-  ctx.fillStyle = '#25201b';
+  ctx.fillStyle = overlay ? '#fff9ef' : '#25201b';
   for (const line of lines) {
     if (y <= bodyBottom) ctx.fillText(line, right, y, maxWidth);
     y += lineHeight;
@@ -154,12 +173,13 @@ function draw() {
   const brandX = wide ? right - maxWidth / 2 : W / 2;
   const signatureY = H - (handle ? 70 : 37);
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#21483c';
+  ctx.fillStyle = overlay ? '#fff1cf' : '#21483c';
   ctx.font = 'bold 31px serif';
   if (signature.trim() === 'أوبة' && awbahMark.naturalWidth) {
     const markHeight = 54;
     const markWidth = markHeight * awbahMark.naturalWidth / awbahMark.naturalHeight;
-    ctx.drawImage(awbahMark, brandX - markWidth / 2, signatureY - 46, markWidth, markHeight);
+    const mark = overlay && awbahWhiteMark.naturalWidth ? awbahWhiteMark : awbahMark;
+    ctx.drawImage(mark, brandX - markWidth / 2, signatureY - 46, markWidth, markHeight);
   } else {
     ctx.fillText(signature, brandX, signatureY, maxWidth);
   }

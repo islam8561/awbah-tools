@@ -23,6 +23,7 @@
 <label>تكبير الصورة<input id="zoom" type="range" min="100" max="190" value="100"></label>
 <small id="cropHint" aria-live="polite">عند ضيق مساحة القص، يتحرّك الكادر بعد تكبير بسيط للصورة.</small>
 <label>امتداد التدرّج<input id="blend" type="range" min="6" max="32" value="19"></label>
+<label>دمج النص<select id="composition"><option value="paper">تدرّج نحو الورق</option><option value="overlay">داخل الصورة · نص فاتح</option></select></label>
 <label>تلاؤم النص<select id="fitMode"><option value="auto">تلقائي</option><option value="manual">حجم ثابت</option></select></label>
 </details>
 <label>العنوان<input id="titleText" value="وبَرَد الشاي"></label>
@@ -40,5 +41,5 @@
 <label>فتح ملف تصميم<input id="restore" type="file" accept=".json,application/json"></label>
 <output id="status" role="status"></output></form>
 <canvas id="preview" width="1080" height="1350" aria-label="معاينة التصميم"></canvas></section></main>
-<script src="excerpt.js"></script>
+<script src="excerpt.js?v=composition-1"></script>
 </html>
